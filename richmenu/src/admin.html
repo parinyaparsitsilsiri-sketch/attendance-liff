@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Sarabun'; font-weight: 400; src: url('Sarabun-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'Sarabun'; font-weight: 500; src: url('Sarabun-Medium.ttf') format('truetype'); }
+  @font-face { font-family: 'Sarabun'; font-weight: 600; src: url('Sarabun-SemiBold.ttf') format('truetype'); }
+  @font-face { font-family: 'Sarabun'; font-weight: 700; src: url('Sarabun-Bold.ttf') format('truetype'); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 2500px; height: 843px; overflow: hidden; }
+  body { font-family: 'Sarabun', sans-serif; position: relative; background: #f2fbf5; }
+
+  .half { position: absolute; top: 0; height: 843px; width: 1250px; overflow: hidden; }
+
+  /* ---- left: admin ---- */
+  .left {
+    left: 0;
+    background: linear-gradient(160deg, #ffffff 0%, #eeFaf2 55%, #dff5e7 100%);
+  }
+  .left::before {
+    content: ''; position: absolute; width: 620px; height: 620px; border-radius: 50%;
+    right: -230px; top: -210px; background: rgba(6,199,85,.07);
+  }
+  .left::after {
+    content: ''; position: absolute; width: 380px; height: 380px; border-radius: 50%;
+    left: -140px; bottom: -180px; background: rgba(6,199,85,.06);
+  }
+  .left .inner {
+    position: absolute; inset: 0; display: flex; align-items: center; padding: 0 70px 0 92px; gap: 52px;
+  }
+  .left .icon {
+    flex: 0 0 230px; width: 230px; height: 230px; border-radius: 62px;
+    background: linear-gradient(150deg, #0bd463 0%, #06c755 55%, #04a847 100%);
+    box-shadow: 0 22px 44px rgba(4,150,68,.28);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  .left .icon svg { width: 136px; height: 136px; }
+  .left .texts { position: relative; z-index: 1; }
+  .left .badge {
+    display: inline-block; background: #dff7e7; color: #077f3c; font-weight: 700; font-size: 36px;
+    padding: 10px 28px 12px; border-radius: 999px; margin-bottom: 16px; letter-spacing: .3px;
+  }
+  .left h1 { color: #0a3b20; font-weight: 700; font-size: 112px; line-height: 1.08; white-space: nowrap; letter-spacing: -0.5px; }
+  .left .sub { margin-top: 16px; color: #3e6f56; font-size: 46px; font-weight: 500; white-space: nowrap; }
+
+  /* ---- right: check in ---- */
+  .right {
+    left: 1250px;
+    background: linear-gradient(118deg, #0ad35f 0%, #06c755 40%, #04a846 100%);
+  }
+  .right::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.16) 2.5px, transparent 2.5px);
+    background-size: 44px 44px;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.85) 100%);
+            mask-image: linear-gradient(90deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.85) 100%);
+  }
+  .right .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.12); }
+  .right .r1 { width: 560px; height: 560px; right: -160px; top: -150px; background: rgba(255,255,255,.05); }
+  .right .r2 { width: 420px; height: 420px; right: -70px; top: -70px; background: rgba(255,255,255,.05); }
+  .right .inner {
+    position: absolute; inset: 0; display: flex; align-items: center; padding: 0 50px 0 76px; gap: 42px;
+  }
+  .right .icon {
+    flex: 0 0 204px; width: 204px; height: 204px; border-radius: 50%; background: #ffffff;
+    box-shadow: 0 22px 44px rgba(0, 70, 30, .26);
+    display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;
+  }
+  .right .icon svg { width: 136px; height: 136px; }
+  .right .texts { position: relative; z-index: 1; }
+  .right h2 { color: #ffffff; font-weight: 700; font-size: 88px; line-height: 1.1; white-space: nowrap; text-shadow: 0 5px 18px rgba(0, 70, 30, .2); }
+  .right .sub { margin-top: 14px; color: rgba(255,255,255,.95); font-weight: 500; font-size: 42px; white-space: nowrap; }
+
+  .divider { position: absolute; left: 1244px; top: 0; width: 12px; height: 843px; background: #ffffff; z-index: 5; }
+</style>
+</head>
+<body>
+  <div class="half left">
+    <div class="inner">
+      <div class="icon">
+        <!-- dashboard -->
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="20" width="88" height="80" rx="16" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="7"/>
+          <path d="M34 78V64" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+          <path d="M52 78V52" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+          <path d="M70 78V44" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+          <path d="M86 78V60" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="texts">
+        <div class="badge">สำหรับผู้ดูแลระบบ</div>
+        <h1>หลังบ้านผู้ดูแล</h1>
+        <div class="sub">แดชบอร์ด · พนักงาน · แจ้งเตือน</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="half right">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="inner">
+      <div class="icon">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="48" fill="#e9faef"/>
+          <circle cx="60" cy="60" r="48" stroke="#06c755" stroke-width="7"/>
+          <path d="M60 34V60L77 70" stroke="#068c3f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="88" cy="88" r="21" fill="#06c755" stroke="#ffffff" stroke-width="6"/>
+          <path d="M78 88.5L85.2 95.5L98 81.5" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="texts">
+        <h2>ตอกบัตรเข้า–ออกงาน</h2>
+        <div class="sub">แตะเพื่อลงเวลางาน</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+</body>
+</html>

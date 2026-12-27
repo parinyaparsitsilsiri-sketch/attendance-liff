@@ -32,6 +32,7 @@
 15. [API หลังบ้าน (Admin Actions)](#15-api-หลังบ้าน-admin-actions)
 16. [การแจ้งเตือนเจ้านายผ่าน LINE](#16-การแจ้งเตือนเจ้านายผ่าน-line)
 17. [ทดสอบหลังบ้านและแก้ปัญหาเฉพาะหลังบ้าน](#17-ทดสอบหลังบ้านและแก้ปัญหาเฉพาะหลังบ้าน)
+18. [Rich Menu (เมนูลัดในแชต LINE OA)](#18-rich-menu-เมนูลัดในแชต-line-oa)
 
 ---
 
@@ -1085,3 +1086,36 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
 | ข้อมูลบนแดชบอร์ดไม่สดเป็นเวลา 60 วินาที | เป็นรอบรีเฟรชอัตโนมัติ (ทำงานเฉพาะเมื่อดูวันนี้และแท็บเบราว์เซอร์แสดงอยู่) | กดปุ่มรีเฟรชบนหัวหน้าเพื่ออัปเดตทันที |
 | รูปถ่ายในแท็บบันทึกเวลาเปิดไม่ได้ | ไฟล์ใน Drive ถูกย้าย/ลบ หรือสิทธิ์การแชร์ถูกเปลี่ยน | ตรวจไฟล์ตาม `PhotoURL` ในแท็บ `Logs` และสิทธิ์ `ANYONE_WITH_LINK` ของโฟลเดอร์ |
 
+---
+
+## 18. Rich Menu (เมนูลัดในแชต LINE OA)
+
+โปรเจกต์มีรูป Rich Menu ขนาด **2500 × 843 px** และฟังก์ชันสร้างเมนูอัตโนมัติอยู่ใน `gas/Code.gs` (โฟลเดอร์ [richmenu/](richmenu/README.md))
+
+### 18.1 รูปแบบเมนู
+
+| เมนู | ภาพ | ปุ่มและปลายทาง | ผู้ที่เห็น |
+|---|---|---|---|
+| **เมนูพนักงาน** (ค่าเริ่มต้น) | `richmenu/rich-menu-employee.png` | ปุ่มเต็มภาพ "ตอกบัตรเข้า–ออกงาน" → `https://liff.line.me/2013451187-vxgnCEvi` | ผู้ใช้ทุกคนของ OA |
+| **เมนูผู้ดูแล** | `richmenu/rich-menu-admin.png` | ครึ่งซ้าย "หลังบ้านผู้ดูแล" → `https://liff.line.me/2013451187-OIx3YH9K`; ครึ่งขวา "ตอกบัตรเข้า–ออกงาน" → `https://liff.line.me/2013451187-vxgnCEvi` | เฉพาะ `userId` ใน `ADMIN_LINE_USER_IDS` |
+
+- เมนูเป็นของ OA ใน Messaging API channel ที่ออก `LINE_CHANNEL_ACCESS_TOKEN` — พนักงานต้อง **เพิ่มเพื่อน OA** จึงจะเห็นเมนู (ลิงก์ `liff.line.me` ใช้เปิดได้แม้ไม่ได้เพิ่มเพื่อน)
+- ปุ่ม "หลังบ้านผู้ดูแล" แสดงเฉพาะผู้ดูแลใน `ADMIN_LINE_USER_IDS` (กำหนดผ่าน per-user rich menu) — พนักงานทั่วไปไม่เห็นปุ่มนี้
+- ภาพ preview แสดงขอบเขตปุ่ม: `richmenu/employee-areas-preview.png`, `richmenu/admin-areas-preview.png`
+
+### 18.2 วิธีสร้าง/อัปเดตเมนู
+
+1. ตรวจว่ารูปอยู่บน GitHub Pages แล้ว: `https://<username>.github.io/attendance-liff/richmenu/rich-menu-employee.png` และ `rich-menu-admin.png`
+2. Apps Script Editor → เลือกฟังก์ชัน **`setupRichMenu`** → **Run**
+   - สร้าง Rich Menu 2 ชุด → อัปโหลดรูป → ตั้งเมนูพนักงานเป็นค่าเริ่มต้นของทุกคน → กำหนดเมนูผู้ดูแลให้ `ADMIN_LINE_USER_IDS` → ลบเมนูชื่อซ้ำเวอร์ชันเก่า
+   - Execution log แสดง `richMenuId` ของทั้งสองเมนู
+3. เปิดแชต OA ใน LINE → ตรวจแถบเมนูด้านล่าง (แปรผันตาม `ADMIN_LINE_USER_IDS`) → กดทดสอบทั้งสองปุ่ม
+
+| ฟังก์ชัน | หน้าที่ |
+|---|---|
+| `setupRichMenu()` | สร้าง/อัปเดต Rich Menu ทั้งสองชุดและกำหนดให้ผู้ใช้ |
+| `checkRichMenu()` | แสดงรายการ Rich Menu ทั้งหมด + เมนูหลักปัจจุบันใน Execution log |
+| `removeRichMenu()` | ลบ Rich Menu ที่ระบบสร้างทั้งสองชื่อ และยกเลิกเมนูหลัก |
+
+> ต้องตั้งค่า `LINE_CHANNEL_ACCESS_TOKEN` (และ `ADMIN_LINE_USER_IDS`) ก่อนรัน `setupRichMenu` — ฟังก์ชันนี้ใช้ token เดียวกับแจ้งเตือน
+> การอัปเดตโค้ด `setupRichMenu` ใน Apps Script ไม่กระทบ URL `/exec` ของ Web app (ไม่ต้อง Deploy ใหม่ให้หน้าเว็บ เพราะเป็นฟังก์ชันสำหรับรันใน Editor เท่านั้น)

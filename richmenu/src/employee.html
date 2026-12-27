@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Sarabun'; font-weight: 400; src: url('Sarabun-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'Sarabun'; font-weight: 500; src: url('Sarabun-Medium.ttf') format('truetype'); }
+  @font-face { font-family: 'Sarabun'; font-weight: 600; src: url('Sarabun-SemiBold.ttf') format('truetype'); }
+  @font-face { font-family: 'Sarabun'; font-weight: 700; src: url('Sarabun-Bold.ttf') format('truetype'); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 2500px; height: 843px; overflow: hidden; }
+  body { font-family: 'Sarabun', sans-serif; position: relative; }
+  .bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(118deg, #0ad35f 0%, #06c755 38%, #04ab49 72%, #038c3c 100%);
+  }
+  .bg::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.16) 2.5px, transparent 2.5px);
+    background-size: 46px 46px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 30%, rgba(0,0,0,.9) 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 30%, rgba(0,0,0,.9) 100%);
+  }
+  .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.10); }
+  .ring.r1 { width: 980px; height: 980px; right: -260px; top: -70px; background: rgba(255,255,255,.05); }
+  .ring.r2 { width: 760px; height: 760px; right: -150px; top: 40px; background: rgba(255,255,255,.04); }
+  .ring.r3 { width: 560px; height: 560px; right: -50px; top: 140px; background: rgba(255,255,255,.04); }
+
+  .content { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 110px 0 130px; }
+
+  .icon-wrap { position: relative; width: 330px; height: 330px; flex: 0 0 330px; margin-right: 96px; }
+  .icon-wrap::before {
+    content: ''; position: absolute; inset: -34px; border-radius: 50%;
+    background: rgba(255,255,255,.13); border: 2px solid rgba(255,255,255,.22);
+  }
+  .icon-circle {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 24px 50px rgba(0, 70, 30, .28), inset 0 -8px 0 rgba(0,0,0,.04);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-circle svg { width: 190px; height: 190px; }
+
+  .texts { flex: 1 1 auto; min-width: 0; padding-bottom: 8px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 16px;
+    background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.30);
+    color: #fff; font-weight: 600; font-size: 42px; line-height: 1;
+    padding: 18px 38px 20px; border-radius: 999px; letter-spacing: .2px;
+    margin-bottom: 26px;
+  }
+  .tag .dot { width: 16px; height: 16px; border-radius: 50%; background: #b8ffd0; }
+  h1 {
+    color: #ffffff; font-weight: 700; font-size: 132px; line-height: 1.08; letter-spacing: -0.5px;
+    text-shadow: 0 6px 24px rgba(0, 70, 30, .22);
+    white-space: nowrap;
+  }
+  .sub {
+    margin-top: 22px; color: rgba(255,255,255,.94); font-weight: 500; font-size: 56px; line-height: 1.25;
+    white-space: nowrap;
+  }
+  .sub b { font-weight: 700; }
+
+  .cta { flex: 0 0 auto; margin-left: 60px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .cta-circle {
+    width: 230px; height: 230px; border-radius: 50%; background: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 24px 50px rgba(0, 70, 30, .30);
+  }
+  .cta-circle svg { width: 122px; height: 122px; }
+  .cta-label { color: #ffffff; font-size: 44px; font-weight: 700; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+
+  <div class="content">
+    <div class="icon-wrap">
+      <div class="icon-circle">
+        <!-- clock + check -->
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="48" fill="#e9faef"/>
+          <circle cx="60" cy="60" r="48" stroke="#06c755" stroke-width="7"/>
+          <path d="M60 34V60L77 70" stroke="#068c3f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="88" cy="88" r="21" fill="#06c755" stroke="#ffffff" stroke-width="6"/>
+          <path d="M78 88.5L85.2 95.5L98 81.5" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="texts">
+      <div class="tag"><span class="dot"></span>บอสเรือ · ระบบตอกบัตรพนักงาน</div>
+      <h1>ตอกบัตรเข้า–ออกงาน</h1>
+      <div class="sub">แตะเพื่อลงเวลา <b>เข้างาน / ออกงาน</b> พร้อมถ่ายรูปและเช็กตำแหน่ง</div>
+    </div>
+
+    <div class="cta">
+      <div class="cta-circle">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M62 24L98 60L62 96" stroke="#06c755" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 60H94" stroke="#06c755" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="cta-label">แตะที่นี่</div>
+    </div>
+  </div>
+</body>
+</html>
