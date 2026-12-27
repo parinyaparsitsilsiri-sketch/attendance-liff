@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06c755">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="ระบบตอกบัตรเข้า-ออกงานผ่าน LINE LIFF ตรวจสอบตำแหน่งและถ่ายภาพยืนยันตัวตน">
+  <title>ตอกบัตรออนไลน์ | เข้า-ออกงานผ่าน LINE</title>
+  <style>
+    :root {
+      --green-700: #047a35;
+      --green-600: #05a948;
+      --green-500: #06c755;
+      --green-100: #e6f8ed;
+      --green-50: #f2fbf6;
+      --ink: #17251d;
+      --ink-soft: #5f6f65;
+      --ink-faint: #85938a;
+      --line: #dfe9e2;
+      --surface: #ffffff;
+      --surface-soft: #f7faf8;
+      --danger: #d92d20;
+      --danger-ink: #a51c13;
+      --danger-soft: #fff2f1;
+      --danger-line: #f6c9c5;
+      --amber: #b45309;
+      --amber-soft: #fff6e8;
+      --amber-line: #f3d7b0;
+      --shadow-card: 0 8px 28px rgba(21, 56, 35, 0.07);
+      --shadow-float: 0 18px 50px rgba(12, 42, 24, 0.2);
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --font-thai: "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Thonburi", "Sukhumvit Set", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-thai);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 520px at 8% -8%, #d9f5e5 0%, rgba(217, 245, 229, 0) 62%),
+        radial-gradient(900px 500px at 105% 8%, #e8f5ee 0%, rgba(232, 245, 238, 0) 58%),
+        #f3f7f4;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid rgba(6, 199, 85, 0.38);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== หน้าจอเต็ม (Loading / Error / ยังไม่ลงทะเบียน / ระงับบัญชี) ===== */
+    .screen {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .loading-card {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background: linear-gradient(145deg, #0dd466 0%, #05a948 100%);
+      box-shadow: 0 8px 20px rgba(6, 199, 85, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .brand-mark-lg {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+    }
+
+    .loading-title {
+      margin: 0 0 8px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .loading-text {
+      margin: 0 0 22px;
+      min-height: 24px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #d7e8dd;
+      border-top-color: var(--green-500);
+      animation: spin 0.8s linear infinite;
+    }
+
+    .spinner-center {
+      margin: 0 auto;
+    }
+
+    .spinner-light {
+      width: 30px;
+      height: 30px;
+      border-color: rgba(255, 255, 255, 0.24);
+      border-top-color: #ffffff;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .panel {
+      width: 100%;
+      padding: 28px 22px 24px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid rgba(215, 229, 220, 0.9);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    .panel-icon.warn {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-line);
+    }
+
+    .panel-icon.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-line);
+    }
+
+    .panel-kicker {
+      margin: 0 0 4px;
+      color: var(--ink-faint);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-text {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .panel-text + .panel-text {
+      margin-top: 8px;
+    }
+
+    .field-caption {
+      margin: 20px 0 7px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .user-id-box {
+      width: 100%;
+      padding: 13px 12px;
+      border-radius: 13px;
+      border: 1.5px dashed #a9d4bc;
+      background: #f3faf6;
+      color: #123d25;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0.01em;
+      text-align: center;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      user-select: all;
+      -webkit-user-select: all;
+      cursor: copy;
+    }
+
+    .copy-feedback {
+      min-height: 21px;
+      margin: 8px 0 0;
+      color: var(--green-700);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .steps {
+      margin: 12px 0 0;
+      padding: 14px 14px 14px 32px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid #e6efe9;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: left;
+    }
+
+    .steps li + li {
+      margin-top: 6px;
+    }
+
+    .steps b {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ===== ปุ่ม ===== */
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 0 18px;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(180deg, #0bd05e 0%, #05b34b 100%);
+      box-shadow: 0 8px 18px rgba(6, 199, 85, 0.27), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-secondary {
+      color: #0b6b35;
+      background: #eef8f2;
+      border-color: #cfe8d9;
+    }
+
+    .btn-copy.is-copied {
+      background: linear-gradient(180deg, #0a9f48 0%, #058a3d 100%);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-lg {
+      min-height: 56px;
+      font-size: 17px;
+      border-radius: 16px;
+    }
+
+    .btn.is-loading {
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .btn.is-loading::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .btn-icon {
+      flex: 0 0 auto;
+    }
+
+    .text-link {
+      color: var(--green-700);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ===== โครงแอปหลัก ===== */
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .top-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(197, 220, 205, 0.9);
+      color: var(--green-700);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .employee-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 13px;
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(6, 179, 75, 0.18);
+      background: linear-gradient(135deg, #ffffff 0%, #f1fbf5 100%);
+      box-shadow: var(--shadow-card);
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #ffffff;
+      background: linear-gradient(145deg, #0ed267 0%, #049d42 100%);
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.32), 0 6px 14px rgba(6, 179, 75, 0.24);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .employee-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .employee-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .employee-meta {
+      margin: 3px 0 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .status-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--green-100);
+      color: var(--green-700);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green-500);
+    }
+
+    .card {
+      margin-bottom: 13px;
+      padding: 18px 17px;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(215, 229, 220, 0.95);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .step-label {
+      margin: 0 0 3px;
+      color: var(--green-600);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+
+    .type-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--green-100);
+      border: 1px solid #c6ebd4;
+      color: var(--green-700);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .type-pill.is-checkout {
+      background: var(--amber-soft);
+      border-color: var(--amber-line);
+      color: var(--amber);
+    }
+
+    /* ===== ตัวเลือกประเภทงาน ===== */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 17px;
+      background: #edf4ef;
+    }
+
+    .seg-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 48px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      color: var(--green-700);
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(17, 58, 35, 0.12);
+    }
+
+    .seg-btn[data-type="CheckOut"][aria-pressed="true"] {
+      color: var(--amber);
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .branch-field {
+      display: block;
+      margin: 15px 0 7px 2px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      min-height: 50px;
+      padding: 0 42px 0 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #f8fbf9;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+      outline: none;
+      text-overflow: ellipsis;
+    }
+
+    .select-wrap select:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 4px rgba(6, 199, 85, 0.13);
+    }
+
+    .select-wrap select:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      background: #f3f7f4;
+    }
+
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 17px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid #62746a;
+      border-bottom: 2px solid #62746a;
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    /* ===== กล้อง ===== */
+    .camera-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #0b1510;
+      border: 1px solid rgba(10, 35, 20, 0.16);
+    }
+
+    #cameraVideo,
+    #capturedImage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0b1510;
+    }
+
+    .camera-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 20px;
+      background: rgba(8, 18, 12, 0.84);
+      color: #e9f5ed;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .camera-error {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 22px;
+      background: #101c15;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .camera-error-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffd8d4;
+      margin-bottom: 2px;
+    }
+
+    .camera-error h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .camera-error p {
+      margin: 0;
+      max-width: 310px;
+      color: #cfdfd5;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .camera-tip {
+      margin: 10px 2px 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .action-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border-color: var(--danger-line);
+      color: var(--danger-ink);
+    }
+
+    .alert-icon {
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
+    .app-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 4px 5px 0;
+      color: #74857a;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .app-note svg {
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
+    /* ===== Overlay สำเร็จ ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      padding: calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      background: rgba(8, 24, 14, 0.64);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+
+    .success-card {
+      width: 100%;
+      max-width: 410px;
+      margin: auto;
+      padding: 26px 21px 21px;
+      border-radius: 26px;
+      background: #ffffff;
+      box-shadow: var(--shadow-float);
+      text-align: center;
+      animation: pop-in 0.24s ease-out both;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .success-check {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #ffffff;
+      background: linear-gradient(145deg, #12d76b 0%, #05a948 100%);
+      box-shadow: 0 10px 24px rgba(6, 199, 85, 0.32), inset 0 0 0 5px rgba(255, 255, 255, 0.22);
+    }
+
+    .success-kicker {
+      margin: 0 0 3px;
+      color: var(--green-600);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .success-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .success-message {
+      margin: 14px 0 0;
+      padding: 14px 15px;
+      border-radius: 15px;
+      border: 1px solid #d9eee1;
+      background: #f4faf6;
+      color: #1d3a28;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.72;
+      text-align: left;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .photo-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 13px;
+      color: var(--green-700);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .success-card .btn {
+      margin-top: 17px;
+    }
+
+    .auto-close-note {
+      margin: 10px 0 0;
+      color: var(--ink-faint);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    /* ===== Responsive & Accessibility ===== */
+    @media (min-width: 560px) {
+      .app-shell {
+        padding-top: 26px;
+        padding-bottom: 34px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .app-shell {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .card {
+        padding: 15px 13px;
+      }
+
+      .employee-card {
+        padding: 13px;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 46px;
+        height: 46px;
+        font-size: 20px;
+      }
+
+      .status-pill {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <noscript>
+    <div class="screen">
+      <div class="panel">
+        <div class="panel-icon danger" aria-hidden="true">!</div>
+        <h2 class="panel-title">ต้องเปิดใช้งาน JavaScript</h2>
+        <p class="panel-text">ระบบตอกบัตรออนไลน์จำเป็นต้องใช้ JavaScript กรุณาเปิดใช้งานแล้วโหลดหน้านี้ใหม่อีกครั้ง</p>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- หน้าจอกำลังโหลด / ตรวจสอบสิทธิ์ -->
+  <div id="loadingScreen" class="screen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="brand-mark brand-mark-lg" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <path d="M4.8 12.4l4.4 4.4L19.2 6.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="loading-title">ตอกบัตรออนไลน์</h1>
+      <p id="loadingText" class="loading-text">กำลังเชื่อมต่อ LINE...</p>
+      <div class="spinner spinner-center" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- หน้าจอข้อผิดพลาดร้ายแรง (ตั้งค่าผิด / เครือข่ายล่ม) -->
+  <div id="fatalScreen" class="screen hidden" role="alert">
+    <div class="panel">
+      <div class="panel-icon danger" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <path d="M12 8v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="12" cy="16.6" r="1.25" fill="currentColor"/>
+          <path d="M10.3 3.9L2.6 17.2A2 2 0 004.3 20.2h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="panel-kicker">ไม่สามารถดำเนินการต่อได้</p>
+      <h2 id="fatalTitle" class="panel-title">เชื่อมต่อไม่สำเร็จ</h2>
+      <p id="fatalMessage" class="panel-text"></p>
+      <div class="panel-actions">
+        <button id="fatalRetryBtn" type="button" class="btn btn-primary btn-block">ลองใหม่อีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าจอยังไม่พบผู้ใช้ในแท็บ Employees -->
+  <div id="notFoundScreen" class="screen hidden" aria-labelledby="notFoundTitle">
+    <div class="panel">
+      <div class="panel-icon warn" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <circle cx="10" cy="8" r="3.6" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M3.8 19.4c.5-3.4 2.9-5.4 6.2-5.4 1.3 0 2.5.3 3.5.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M16.2 14.6l4.2 4.2m0-4.2l-4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="panel-kicker">ยังไม่ลงทะเบียน</p>
+      <h2 id="notFoundTitle" class="panel-title">ไม่พบข้อมูลพนักงาน</h2>
+      <p class="panel-text">
+        สวัสดี <strong id="notFoundName">คุณ</strong> ระบบยังไม่พบรหัสผู้ใช้ LINE ของคุณในแท็บ Employees
+        กรุณาคัดลอกรหัสด้านล่างแล้วส่งให้ผู้ดูแลระบบเพิ่มข้อมูล
+      </p>
+      <p class="field-caption">รหัสผู้ใช้ LINE (userId) ของคุณ</p>
+      <div id="userIdBox" class="user-id-box" tabindex="0" role="textbox" aria-readonly="true" aria-label="รหัสผู้ใช้ LINE สำหรับส่งให้ผู้ดูแลระบบ"></div>
+      <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+      <div class="panel-actions">
+        <button id="copyUserIdBtn" type="button" class="btn btn-primary btn-block btn-copy">
+          <svg class="btn-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="8.5" y="8.5" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M15.5 8.5V6.7A2.2 2.2 0 0013.3 4.5H6.7A2.2 2.2 0 004.5 6.7v6.6a2.2 2.2 0 002.2 2.2h1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span id="copyBtnLabel">คัดลอกรหัสผู้ใช้ LINE</span>
+        </button>
+      </div>
+      <ol class="steps">
+        <li>กดปุ่มด้านบนเพื่อคัดลอกรหัสผู้ใช้ LINE</li>
+        <li>ส่งรหัสนี้ให้ผู้ดูแลระบบเพื่อเพิ่มในแท็บ <b>Employees</b> คอลัมน์ <b>LINE_UserId</b> และตั้ง <b>Status</b> เป็น <b>Active</b></li>
+        <li>ปิดหน้าต่างนี้ แล้วเปิดแอปจาก LINE อีกครั้ง</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- หน้าจอบัญชีถูกระงับ -->
+  <div id="inactiveScreen" class="screen hidden" aria-labelledby="inactiveTitle">
+    <div class="panel">
+      <div class="panel-icon danger" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M6.2 6.2l11.6 11.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="panel-kicker">บัญชีถูกระงับการใช้งาน</p>
+      <h2 id="inactiveTitle" class="panel-title">ยังไม่สามารถเช็คอินได้</h2>
+      <p id="inactiveMessage" class="panel-text"></p>
+      <div class="panel-actions">
+        <button type="button" class="btn btn-secondary btn-block" onclick="window.location.reload()">ตรวจสอบสิทธิ์อีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- แอปหลัก (แสดงเมื่อพนักงาน Status = Active) -->
+  <main id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+            <path d="M4.8 12.4l4.4 4.4L19.2 6.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ตอกบัตรออนไลน์</h1>
+          <p class="brand-sub">เช็คอิน–เช็คเอาท์ผ่าน LINE</p>
+        </div>
+      </div>
+      <span class="top-chip">LINE LIFF</span>
+    </header>
+
+    <section class="employee-card" aria-label="ข้อมูลพนักงาน">
+      <div id="employeeInitial" class="avatar" aria-hidden="true">พ</div>
+      <div class="employee-info">
+        <p id="employeeName" class="employee-name"></p>
+        <p id="employeeMeta" class="employee-meta"></p>
+      </div>
+      <span class="status-pill">พร้อมใช้งาน</span>
+    </section>
+
+    <section class="card" aria-labelledby="typeTitle">
+      <div class="section-head">
+        <div>
+          <p class="step-label">ขั้นตอนที่ 1</p>
+          <h2 id="typeTitle" class="section-title">เลือกรายการและสาขา</h2>
+        </div>
+      </div>
+
+      <div class="segmented" role="group" aria-label="ประเภทรายการ">
+        <button id="typeCheckInBtn" type="button" class="seg-btn" data-type="CheckIn" aria-pressed="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M13 4h4.5A2.5 2.5 0 0120 6.5v11a2.5 2.5 0 01-2.5 2.5H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4 12h11m0 0l-3.6-3.6M15 12l-3.6 3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>เข้างาน</span>
+        </button>
+        <button id="typeCheckOutBtn" type="button" class="seg-btn" data-type="CheckOut" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M11 4H6.5A2.5 2.5 0 004 6.5v11A2.5 2.5 0 006.5 20H11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9 12h11m0 0l-3.6-3.6M20 12l-3.6 3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>ออกงาน</span>
+        </button>
+      </div>
+
+      <label class="branch-field" for="branchSelect">สาขาที่ปฏิบัติงาน</label>
+      <div class="select-wrap">
+        <select id="branchSelect" aria-label="เลือกสาขาที่ปฏิบัติงาน"></select>
+      </div>
+    </section>
+
+    <section class="card camera-card" aria-labelledby="cameraTitle">
+      <div class="section-head">
+        <div>
+          <p class="step-label">ขั้นตอนที่ 2</p>
+          <h2 id="cameraTitle" class="section-title">ถ่ายรูปยืนยันตัวตน</h2>
+        </div>
+        <span id="typePill" class="type-pill">เข้างาน</span>
+      </div>
+
+      <div class="camera-frame">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <img id="capturedImage" class="hidden" alt="ภาพถ่ายที่รอการยืนยัน">
+        <div id="cameraLoading" class="camera-loading">
+          <span class="spinner spinner-light" aria-hidden="true"></span>
+          <span id="cameraLoadingText">กำลังเปิดกล้อง...</span>
+        </div>
+        <div id="cameraError" class="camera-error hidden" role="alert">
+          <div class="camera-error-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M4 7.8A2.3 2.3 0 016.3 5.5h1.4l1.1-1.6h6.4l1.1 1.6h1.4A2.3 2.3 0 0120 7.8v9.4a2.3 2.3 0 01-2.3 2.3H6.3A2.3 2.3 0 014 17.2V7.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M5 5l14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>ไม่สามารถใช้กล้องได้</h3>
+          <p id="cameraErrorText"></p>
+        </div>
+      </div>
+
+      <p id="cameraTip" class="camera-tip">จับภาพใบหน้าให้ชัดเจนในที่ที่มีแสงเพียงพอ ระบบบันทึกได้เฉพาะภาพจากกล้องสดเท่านั้น</p>
+
+      <div id="actionAlert" class="alert alert-error hidden" role="alert">
+        <svg class="alert-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 7.5v5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="12" cy="16.3" r="1.2" fill="currentColor"/>
+        </svg>
+        <span id="actionAlertText"></span>
+      </div>
+
+      <div id="cameraActions" class="action-area">
+        <button id="captureBtn" type="button" class="btn btn-primary btn-lg btn-block" disabled>
+          <svg class="btn-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 8A2.4 2.4 0 016.4 5.6h1.3L8.8 4h6.4l1.1 1.6h1.3A2.4 2.4 0 0120 8v9.2a2.4 2.4 0 01-2.4 2.4H6.4A2.4 2.4 0 014 17.2V8z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <circle cx="12" cy="12.4" r="3.4" stroke="currentColor" stroke-width="1.9"/>
+          </svg>
+          <span>ถ่ายรูป</span>
+        </button>
+        <button id="cameraRetryBtn" type="button" class="btn btn-secondary btn-block hidden">
+          <svg class="btn-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.2 8.4A8 8 0 105 18.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M19.6 4.2v4.6H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>ลองเปิดกล้องอีกครั้ง</span>
+        </button>
+      </div>
+
+      <div id="reviewActions" class="action-area hidden">
+        <button id="confirmBtn" type="button" class="btn btn-primary btn-lg btn-block">
+          <span id="confirmBtnLabel">ยืนยันเข้างาน</span>
+        </button>
+        <button id="retakeBtn" type="button" class="btn btn-secondary btn-block">ถ่ายใหม่</button>
+      </div>
+    </section>
+
+    <p class="app-note">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.2l7.2 2.7v5.3c0 4.4-2.8 8-7.2 9.6-4.4-1.6-7.2-5.2-7.2-9.6V5.9L12 3.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9 12l2.1 2.1L15.3 10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>ระบบตรวจสอบระยะห่างจากสาขาด้วยพิกัด GPS และบันทึกเวลาจากเซิร์ฟเวอร์ รูปภาพและตำแหน่งใช้เพื่อการตรวจสอบการปฏิบัติงานเท่านั้น</span>
+    </p>
+  </main>
+
+
+  <!-- Overlay แสดงผลสำเร็จ -->
+  <div id="successOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="success-card">
+      <div class="success-check" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12.6l4.5 4.5L19.2 7.4" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="success-kicker">บันทึกเวลาสำเร็จ</p>
+      <h2 id="successTitle" class="success-title">เช็คอินสำเร็จ</h2>
+      <p id="successMessage" class="success-message"></p>
+      <a id="photoLink" class="photo-link hidden" href="#" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M10 5H6.5A2.5 2.5 0 004 7.5v10A2.5 2.5 0 006.5 20h10a2.5 2.5 0 002.5-2.5V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>ดูรูปถ่ายที่บันทึกไว้</span>
+      </a>
+      <button id="closeSuccessBtn" type="button" class="btn btn-primary btn-lg btn-block">ปิดหน้าต่าง</button>
+      <p id="autoCloseNote" class="auto-close-note"></p>
+    </div>
+  </div>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ====== ตั้งค่าหลัก (แก้ไขก่อนอัปโหลดขึ้น GitHub Pages) ======
+      const LIFF_ID = 'YOUR_LIFF_ID';
+       const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzWOAGM2FWLm_iRHquzpbqxomvG4EcO6N2PWrjXrtY7KeNdtrW0wn2jgy43ULBi6ijx/exec';
+      const MAX_GPS_ACCURACY = 80; // เมตร
+
+      // ====== ค่าคงที่ของฝั่ง Frontend ======
+      const TYPE_META = {
+        CheckIn: { label: 'เข้างาน', confirm: 'ยืนยันเข้างาน', successTitle: 'เช็คอินสำเร็จ' },
+        CheckOut: { label: 'ออกงาน', confirm: 'ยืนยันออกงาน', successTitle: 'เช็คเอาท์สำเร็จ' }
+      };
+      const CAMERA_MAX_WIDTH = 640;
+      const JPEG_QUALITY = 0.72;
+      const INIT_FETCH_TIMEOUT_MS = 20000;
+      const SUBMIT_FETCH_TIMEOUT_MS = 45000;
+      const CAMERA_METADATA_TIMEOUT_MS = 8000;
+
+      const DEFAULT_CAMERA_TIP = 'จับภาพใบหน้าให้ชัดเจนในที่ที่มีแสงเพียงพอ ระบบบันทึกได้เฉพาะภาพจากกล้องสดเท่านั้น';
+      const REVIEW_CAMERA_TIP = 'ตรวจสอบภาพก่อนยืนยัน หากไม่ชัดเจนหรือไม่พอใจ กด "ถ่ายใหม่" ได้เลย ระบบจะบันทึกเวลาจากเซิร์ฟเวอร์เมื่อคุณกดยืนยัน';
+
+      // ====== อ้างอิงองค์ประกอบในหน้า ======
+      const $ = function (id) { return document.getElementById(id); };
+      const el = {
+        loadingScreen: $('loadingScreen'),
+        loadingText: $('loadingText'),
+        fatalScreen: $('fatalScreen'),
+        fatalTitle: $('fatalTitle'),
+        fatalMessage: $('fatalMessage'),
+        fatalRetryBtn: $('fatalRetryBtn'),
+        notFoundScreen: $('notFoundScreen'),
+        notFoundName: $('notFoundName'),
+        userIdBox: $('userIdBox'),
+        copyFeedback: $('copyFeedback'),
+        copyUserIdBtn: $('copyUserIdBtn'),
+        copyBtnLabel: $('copyBtnLabel'),
+        inactiveScreen: $('inactiveScreen'),
+        inactiveMessage: $('inactiveMessage'),
+        appShell: $('appShell'),
+        employeeInitial: $('employeeInitial'),
+        employeeName: $('employeeName'),
+        employeeMeta: $('employeeMeta'),
+        typeCheckInBtn: $('typeCheckInBtn'),
+        typeCheckOutBtn: $('typeCheckOutBtn'),
+        branchSelect: $('branchSelect'),
+        typePill: $('typePill'),
+        cameraVideo: $('cameraVideo'),
+        capturedImage: $('capturedImage'),
+        cameraLoading: $('cameraLoading'),
+        cameraLoadingText: $('cameraLoadingText'),
+        cameraError: $('cameraError'),
+        cameraErrorText: $('cameraErrorText'),
+        cameraTip: $('cameraTip'),
+        actionAlert: $('actionAlert'),
+        actionAlertText: $('actionAlertText'),
+        cameraActions: $('cameraActions'),
+        captureBtn: $('captureBtn'),
+        cameraRetryBtn: $('cameraRetryBtn'),
+        reviewActions: $('reviewActions'),
+        confirmBtn: $('confirmBtn'),
+        confirmBtnLabel: $('confirmBtnLabel'),
+        retakeBtn: $('retakeBtn'),
+        successOverlay: $('successOverlay'),
+        successTitle: $('successTitle'),
+        successMessage: $('successMessage'),
+        photoLink: $('photoLink'),
+        closeSuccessBtn: $('closeSuccessBtn'),
+        autoCloseNote: $('autoCloseNote')
+      };
+
+      // ====== สถานะของแอป ======
+      let profile = null;
+      let userId = '';
+      let employee = null;
+      let branches = [];
+      let currentType = 'CheckIn';
+      let isInLine = false;
+      let isLiffReady = false;
+
+      let appState = 'loading';   // loading | ready | submitting | success | not_found | inactive | fatal
+      let cameraState = 'idle';   // idle | starting | ready | captured | error
+      let cameraRequestSeq = 0;
+      let stream = null;
+      let capturedDataUrl = '';
+      let isSubmitting = false;
+      let autoCloseTimer = null;
+      let copyFeedbackTimer = null;
+
+      function show(node) { node.classList.remove('hidden'); }
+      function hide(node) { node.classList.add('hidden'); }
+
+      function setScreen(name) {
+        hide(el.loadingScreen);
+        hide(el.fatalScreen);
+        hide(el.notFoundScreen);
+        hide(el.inactiveScreen);
+        hide(el.appShell);
+        if (name === 'loading') show(el.loadingScreen);
+        else if (name === 'fatal') show(el.fatalScreen);
+        else if (name === 'notFound') show(el.notFoundScreen);
+        else if (name === 'inactive') show(el.inactiveScreen);
+        else if (name === 'app') show(el.appShell);
+      }
+
+      function setLoadingText(text) {
+        el.loadingText.textContent = text;
+      }
+
+      function showFatal(title, message, canRetry) {
+        appState = 'fatal';
+        el.fatalTitle.textContent = title;
+        el.fatalMessage.textContent = message;
+        el.fatalRetryBtn.classList.toggle('hidden', !canRetry);
+        setScreen('fatal');
+      }
+
+      function AppError(message, code, extra) {
+        this.name = 'AppError';
+        this.message = message;
+        this.code = code || 'APP_ERROR';
+        this.extra = extra || {};
+      }
+      AppError.prototype = Object.create(Error.prototype);
+      AppError.prototype.constructor = AppError;
+
+      function isPlaceholderConfig(value) {
+        const text = String(value || '').trim();
+        return !text || /YOUR_[A-Z_]+|PUT_YOUR/i.test(text);
+      }
+
+      function pad2(value) {
+        return value < 10 ? '0' + value : String(value);
+      }
+
+      // ====== วันที่/เวลาสำหรับลายน้ำ (แสดงผลบนภาพเท่านั้น) ======
+      function formatThaiDateTime(date) {
+        const dd = pad2(date.getDate());
+        const mm = pad2(date.getMonth() + 1);
+        const yyyy = date.getFullYear() + 543;
+        const hh = pad2(date.getHours());
+        const mi = pad2(date.getMinutes());
+        const ss = pad2(date.getSeconds());
+        return dd + '/' + mm + '/' + yyyy + ' ' + hh + ':' + mi + ':' + ss + ' น.';
+      }
+
+      // ====== การวาดลายน้ำบนรูป ======
+      const CANVAS_FONT_FAMILY = '"Sarabun", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif';
+
+      function fitFontSize(ctx, text, maxWidth, startSize, minSize, weight, fontFamily) {
+        let size = startSize;
+        while (size > minSize) {
+          ctx.font = weight + ' ' + size + 'px ' + fontFamily;
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 1;
+        }
+        ctx.font = weight + ' ' + size + 'px ' + fontFamily;
+        return size;
+      }
+
+      /**
+       * วาดแถบลายน้ำสีดำโปร่งแสงด้านล่างภาพ พร้อมวันที่เวลาและชื่อสาขา
+       * วาดทับบน canvas โดยตรงก่อนแปลงเป็น JPEG
+       */
+      function drawWatermark(ctx, width, height, capturedAt, branchName) {
+        const pad = Math.max(12, Math.round(width * 0.032));
+        const timeSize = Math.max(16, Math.round(width * 0.038));
+        const branchSize = Math.max(13, Math.round(width * 0.03));
+        const gap = Math.max(4, Math.round(timeSize * 0.24));
+        const barHeight = Math.min(height, Math.round(pad * 2 + timeSize + gap + branchSize));
+        const barTop = height - barHeight;
+        const maxTextWidth = width - pad * 2;
+
+        // แถบสีดำโปร่งแสง
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+        ctx.fillRect(0, barTop, width, barHeight);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#ffffff';
+
+        const timeText = formatThaiDateTime(capturedAt);
+        const actualTimeSize = fitFontSize(ctx, timeText, maxTextWidth, timeSize, 13, '700', CANVAS_FONT_FAMILY);
+        ctx.fillText(timeText, pad, barTop + pad);
+
+        let branchText = 'สาขา: ' + String(branchName || 'ไม่ระบุสาขา').trim();
+        const actualBranchSize = fitFontSize(ctx, branchText, maxTextWidth, branchSize, 11, '500', CANVAS_FONT_FAMILY);
+        if (ctx.measureText(branchText).width > maxTextWidth) {
+          let shortened = branchText;
+          while (shortened.length > 1 && ctx.measureText(shortened + '…').width > maxTextWidth) {
+            shortened = shortened.slice(0, -1);
+          }
+          branchText = shortened + '…';
+        }
+        const branchY = Math.min(height - pad - actualBranchSize, barTop + pad + actualTimeSize + gap);
+        ctx.fillText(branchText, pad, branchY);
+      }
+
+      // ====== กล้องสด (บังคับใช้กล้องเท่านั้น ไม่มีอัปโหลดจากแกลเลอรี) ======
+      function stopCameraStream() {
+        if (stream) {
+          stream.getTracks().forEach(function (track) {
+            try { track.stop(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+          });
+          stream = null;
+        }
+        const video = el.cameraVideo;
+        try { video.pause(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+        try { video.srcObject = null; } catch (err) { video.removeAttribute('src'); }
+      }
+
+      function waitForVideoMetadata(video, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          if (video.readyState >= 2 && video.videoWidth > 0) {
+            resolve();
+            return;
+          }
+          let settled = false;
+          let timer = null;
+
+          function cleanup() {
+            if (timer) clearTimeout(timer);
+            video.removeEventListener('loadedmetadata', onLoaded);
+            video.removeEventListener('error', onError);
+          }
+          function finish(callback, value) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            callback(value);
+          }
+          function onLoaded() {
+            if (video.videoWidth > 0 && video.videoHeight > 0) finish(resolve);
+          }
+          function onError() {
+            finish(reject, new Error('VIDEO_ERROR'));
+          }
+
+          video.addEventListener('loadedmetadata', onLoaded);
+          video.addEventListener('error', onError);
+          timer = setTimeout(function () {
+            finish(reject, new Error('VIDEO_METADATA_TIMEOUT'));
+          }, timeoutMs);
+        });
+      }
+
+      function mapCameraError(err) {
+        const name = err && err.name ? String(err.name) : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+          return 'ไม่ได้รับอนุญาตให้ใช้กล้อง กรุณากดอนุญาตเมื่อระบบถาม หรือเปิดสิทธิ์กล้องสำหรับ LINE/เบราว์เซอร์ในการตั้งค่าเครื่อง แล้วลองใหม่อีกครั้ง';
+        }
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+          return 'ไม่พบกล้องหน้าที่ใช้งานได้บนอุปกรณ์นี้ กรุณาลองใช้โทรศัพท์เครื่องอื่นหรือตรวจสอบกล้องหน้า';
+        }
+        if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+          return 'ไม่สามารถเปิดกล้องได้ในขณะนี้ กล้องอาจถูกใช้งานโดยแอปอื่น กรุณาปิดแอปที่ใช้กล้องแล้วลองใหม่อีกครั้ง';
+        }
+        return 'ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์การใช้กล้องและการเชื่อมต่อ แล้วลองใหม่อีกครั้ง';
+      }
+
+      function showCameraError(message) {
+        stopCameraStream();
+        cameraState = 'error';
+        el.cameraErrorText.textContent = message;
+        renderUi();
+      }
+
+      async function startCamera() {
+        const seq = ++cameraRequestSeq;
+        stopCameraStream();
+        capturedDataUrl = '';
+        el.capturedImage.removeAttribute('src');
+        el.cameraErrorText.textContent = '';
+        hideActionError();
+        cameraState = 'starting';
+        el.cameraLoadingText.textContent = 'กำลังเปิดกล้อง...';
+        renderUi();
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          if (seq === cameraRequestSeq) {
+            showCameraError('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการใช้กล้องสดผ่านเว็บ กรุณาเปิดผ่านแอป LINE เวอร์ชันล่าสุด');
+          }
+          return;
+        }
+
+        let mediaStream;
+        try {
+          // บังคับกล้องหน้าและไม่รับเสียง
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        } catch (err) {
+          if (seq !== cameraRequestSeq) return;
+          console.error('getUserMedia failed', err);
+          showCameraError(mapCameraError(err));
+          return;
+        }
+
+        if (seq !== cameraRequestSeq) {
+          mediaStream.getTracks().forEach(function (track) {
+            try { track.stop(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+          });
+          return;
+        }
+
+        stream = mediaStream;
+        const video = el.cameraVideo;
+        video.muted = true;
+        video.playsInline = true;
+        video.srcObject = stream;
+
+        try {
+          await waitForVideoMetadata(video, CAMERA_METADATA_TIMEOUT_MS);
+          if (seq !== cameraRequestSeq) return;
+          await video.play();
+          if (seq !== cameraRequestSeq) return;
+          cameraState = 'ready';
+          renderUi();
+        } catch (err) {
+          if (seq !== cameraRequestSeq) return;
+          console.error('startCamera failed', err);
+          showCameraError('ไม่สามารถเริ่มภาพจากกล้องได้ กรุณากดปุ่ม "ลองเปิดกล้องอีกครั้ง" หรือตรวจสอบสิทธิ์การใช้กล้องในการตั้งค่าเครื่อง');
+        }
+      }
+
+      function capturePhoto() {
+        if (cameraState !== 'ready' || isSubmitting || appState !== 'ready') return;
+
+        const video = el.cameraVideo;
+        const sourceW = video.videoWidth;
+        const sourceH = video.videoHeight;
+        if (!sourceW || !sourceH || video.readyState < 2) {
+          showActionError('ภาพจากกล้องยังไม่พร้อม กรุณารอสักครู่แล้วลองใหม่อีกครั้ง');
+          return;
+        }
+
+        try {
+          const scale = Math.min(1, CAMERA_MAX_WIDTH / sourceW);
+          const width = Math.max(1, Math.round(sourceW * scale));
+          const height = Math.max(1, Math.round(sourceH * scale));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('CANVAS_CONTEXT_UNAVAILABLE');
+
+          ctx.drawImage(video, 0, 0, width, height);
+
+          const selectedBranch = getSelectedBranch();
+          const branchName = selectedBranch ? selectedBranch.name : 'ไม่ระบุสาขา';
+          drawWatermark(ctx, width, height, new Date(), branchName);
+
+          // แปลงเป็น JPEG คุณภาพ ~0.72 (ความกว้างไม่เกิน 640px ตามที่กำหนด)
+          const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+          if (!dataUrl || dataUrl.indexOf('data:image/jpeg') !== 0) {
+            throw new Error('JPEG_ENCODE_FAILED');
+          }
+
+          capturedDataUrl = dataUrl;
+          el.capturedImage.src = dataUrl;
+          stopCameraStream();
+          hideActionError();
+          cameraState = 'captured';
+          renderUi();
+        } catch (err) {
+          console.error('capturePhoto failed', err);
+          showActionError('ไม่สามารถบันทึกภาพจากกล้องได้ กรุณาลองใหม่อีกครั้ง');
+        }
+      }
+
+      function handleRetake() {
+        if (isSubmitting || appState !== 'ready') return;
+        hideActionError();
+        startCamera();
+      }
+
+      // ====== อัปเดต UI ตามสถานะ ======
+      function hideActionError() {
+        el.actionAlert.classList.add('hidden');
+        el.actionAlertText.textContent = '';
+      }
+
+      function showActionError(message) {
+        el.actionAlertText.textContent = message;
+        el.actionAlert.classList.remove('hidden');
+        if (el.actionAlert.scrollIntoView) {
+          try {
+            el.actionAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } catch (err) {
+            el.actionAlert.scrollIntoView(false);
+          }
+        }
+      }
+
+      function getSelectedBranch() {
+        const selectedId = el.branchSelect.value;
+        for (let i = 0; i < branches.length; i++) {
+          if (branches[i].id === selectedId) return branches[i];
+        }
+        return null;
+      }
+
+      function populateBranches() {
+        el.branchSelect.textContent = '';
+        branches.forEach(function (branch) {
+          const option = document.createElement('option');
+          option.value = branch.id;
+          option.textContent = branch.name;
+          el.branchSelect.appendChild(option);
+        });
+
+        const defaultId = employee && employee.defaultBranch ? String(employee.defaultBranch).trim() : '';
+        let matched = false;
+        for (let i = 0; i < branches.length; i++) {
+          if (branches[i].id === defaultId) {
+            matched = true;
+            break;
+          }
+        }
+        if (matched) el.branchSelect.value = defaultId;
+        else if (branches.length > 0) el.branchSelect.selectedIndex = 0;
+      }
+
+      function renderUi() {
+        const captured = cameraState === 'captured';
+        const overlayLoading = cameraState === 'idle' || cameraState === 'starting';
+
+        el.cameraVideo.classList.toggle('hidden', captured || cameraState === 'error');
+        el.capturedImage.classList.toggle('hidden', !captured);
+        el.cameraLoading.classList.toggle('hidden', !overlayLoading);
+        el.cameraError.classList.toggle('hidden', cameraState !== 'error');
+        el.cameraActions.classList.toggle('hidden', captured);
+        el.captureBtn.classList.toggle('hidden', cameraState === 'error');
+        el.cameraRetryBtn.classList.toggle('hidden', cameraState !== 'error');
+        el.reviewActions.classList.toggle('hidden', !captured);
+
+        el.captureBtn.disabled = cameraState !== 'ready' || isSubmitting;
+        el.confirmBtn.disabled = isSubmitting || appState === 'success' || appState !== 'ready';
+        el.retakeBtn.disabled = isSubmitting || appState === 'success' || appState !== 'ready';
+
+        const controlsLocked = captured || isSubmitting || appState !== 'ready';
+        el.typeCheckInBtn.disabled = controlsLocked;
+        el.typeCheckOutBtn.disabled = controlsLocked;
+        el.branchSelect.disabled = controlsLocked || branches.length <= 1;
+
+        const meta = TYPE_META[currentType];
+        el.typeCheckInBtn.setAttribute('aria-pressed', String(currentType === 'CheckIn'));
+        el.typeCheckOutBtn.setAttribute('aria-pressed', String(currentType === 'CheckOut'));
+        el.typePill.textContent = meta.label;
+        el.typePill.classList.toggle('is-checkout', currentType === 'CheckOut');
+
+        if (!isSubmitting) el.confirmBtnLabel.textContent = meta.confirm;
+        el.confirmBtn.classList.toggle('is-loading', isSubmitting);
+        el.confirmBtn.setAttribute('aria-busy', isSubmitting ? 'true' : 'false');
+        el.cameraTip.textContent = captured ? REVIEW_CAMERA_TIP : DEFAULT_CAMERA_TIP;
+      }
+
+      // ====== คัดลอกรหัสผู้ใช้ LINE ======
+      function selectElementText(node) {
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        } catch (err) { /* ไม่ต้องทำอะไร */ }
+      }
+
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (err) { /* ลองวิธีสำรองต่อ */ }
+        }
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '0';
+          textarea.style.left = '-9999px';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      async function handleCopyUserId() {
+        clearTimeout(copyFeedbackTimer);
+        const ok = await copyToClipboard(userId);
+        if (ok) {
+          el.copyBtnLabel.textContent = 'คัดลอกแล้ว ✓';
+          el.copyUserIdBtn.classList.add('is-copied');
+          el.copyFeedback.textContent = 'คัดลอกรหัสผู้ใช้ LINE แล้ว ส่งรหัสนี้ให้ผู้ดูแลระบบได้เลย';
+        } else {
+          selectElementText(el.userIdBox);
+          el.copyBtnLabel.textContent = 'คัดลอกรหัสผู้ใช้ LINE';
+          el.copyUserIdBtn.classList.remove('is-copied');
+          el.copyFeedback.textContent = 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณากดค้างที่รหัสด้านบนแล้วเลือก "คัดลอก"';
+        }
+        copyFeedbackTimer = setTimeout(function () {
+          el.copyBtnLabel.textContent = 'คัดลอกรหัสผู้ใช้ LINE';
+          el.copyUserIdBtn.classList.remove('is-copied');
+        }, 2500);
+      }
+
+      // ====== แสดงผลแต่ละสถานะผู้ใช้ ======
+      function showNotFound() {
+        appState = 'not_found';
+        el.notFoundName.textContent = profile && profile.displayName ? profile.displayName : 'คุณ';
+        el.userIdBox.textContent = userId;
+        el.copyBtnLabel.textContent = 'คัดลอกรหัสผู้ใช้ LINE';
+        el.copyUserIdBtn.classList.remove('is-copied');
+        el.copyFeedback.textContent = '';
+        setScreen('notFound');
+      }
+
+      function showInactive() {
+        appState = 'inactive';
+        const empName = employee && employee.empName ? employee.empName : '-';
+        const empId = employee && employee.empId ? employee.empId : '-';
+        el.inactiveMessage.textContent =
+          'บัญชีของ ' + empName + ' (รหัสพนักงาน ' + empId + ') ถูกตั้งสถานะเป็น Inactive อยู่ ' +
+          'ระบบจึงไม่อนุญาตให้บันทึกเวลาเข้า-ออกงาน กรุณาติดต่อผู้ดูแลระบบเพื่อเปิดใช้งานอีกครั้ง';
+        setScreen('inactive');
+      }
+
+      function enterMainApp() {
+        appState = 'ready';
+        currentType = 'CheckIn';
+        isSubmitting = false;
+
+        el.employeeName.textContent = employee.empName || employee.empId || 'พนักงาน';
+        el.employeeMeta.textContent = 'รหัสพนักงาน ' + (employee.empId || '-');
+        const nameText = String(employee.empName || 'พ').trim();
+        const firstChar = Array.from(nameText)[0] || 'พ';
+        el.employeeInitial.textContent = firstChar.toUpperCase();
+
+        populateBranches();
+        hideActionError();
+        hide(el.successOverlay);
+        document.body.classList.remove('modal-open');
+        capturedDataUrl = '';
+        el.capturedImage.removeAttribute('src');
+
+        setScreen('app');
+        window.scrollTo(0, 0);
+        renderUi();
+        startCamera();
+      }
+
+      // ====== GPS ======
+      function mapGeoError(error) {
+        const code = error && typeof error.code === 'number' ? error.code : 0;
+        if (code === 1) {
+          return 'ไม่ได้รับอนุญาตให้เข้าถึงตำแหน่งที่ตั้ง กรุณาเปิดสิทธิ์ตำแหน่งที่ตั้งสำหรับ LINE/เบราว์เซอร์ในการตั้งค่าเครื่อง แล้วลองใหม่อีกครั้ง';
+        }
+        if (code === 2) {
+          return 'ไม่สามารถระบุตำแหน่งได้ในขณะนี้ กรุณาเปิด GPS แล้วลองใหม่อีกครั้ง';
+        }
+        if (code === 3) {
+          return 'ใช้เวลาค้นหาตำแหน่งนานเกินไป กรุณาเปิด GPS หรือ Wi-Fi แล้วลองใหม่อีกครั้ง';
+        }
+        return 'เกิดข้อผิดพลาดในการระบุตำแหน่ง กรุณาลองใหม่อีกครั้ง';
+      }
+
+      function getCurrentPositionPromise() {
+        return new Promise(function (resolve, reject) {
+          if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+            reject(new AppError('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง GPS กรุณาเปิดผ่านแอป LINE เวอร์ชันล่าสุด', 'GPS_UNSUPPORTED'));
+            return;
+          }
+          if (window.isSecureContext === false) {
+            reject(new AppError('ระบบระบุตำแหน่งใช้งานได้เฉพาะหน้าเว็บที่เชื่อมต่อแบบ HTTPS กรุณาเปิดแอปผ่าน LINE อีกครั้ง', 'GPS_INSECURE'));
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            function (position) { resolve(position); },
+            function (error) { reject(new AppError(mapGeoError(error), 'GPS_ERROR')); },
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+          );
+        });
+      }
+
+      // ====== เรียก GAS API ======
+      function createTimeout(timeoutMs) {
+        if (typeof AbortController === 'undefined') {
+          return { signal: undefined, clear: function () {} };
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+        return {
+          signal: controller.signal,
+          clear: function () { clearTimeout(timer); }
+        };
+      }
+
+      function parseJsonText(text) {
+        if (!text) return null;
+        try {
+          const parsed = JSON.parse(text);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // โหลดข้อมูลเริ่มต้น: GET GAS_API_URL?action=init&userId=...
+      async function fetchInitData(uid) {
+        const timeout = createTimeout(INIT_FETCH_TIMEOUT_MS);
+        let response;
+        let text;
+        try {
+          const url = GAS_API_URL + '?action=init&userId=' + encodeURIComponent(uid) + '&_=' + Date.now();
+          response = await fetch(url, { method: 'GET', signal: timeout.signal });
+          text = await response.text();
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new AppError('การเชื่อมต่อเซิร์ฟเวอร์ใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง', 'TIMEOUT');
+          }
+          throw new AppError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', 'NETWORK');
+        } finally {
+          timeout.clear();
+        }
+
+        const data = parseJsonText(text);
+        if (!response.ok) {
+          throw new AppError(
+            data && data.message ? data.message : 'เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ' + response.status + ') กรุณาลองใหม่อีกครั้ง',
+            'HTTP_ERROR'
+          );
+        }
+        if (!data) {
+          throw new AppError(
+            'รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง กรุณาตรวจสอบว่า GAS_API_URL เป็น URL ของ Web app ที่ลงท้ายด้วย /exec และตั้งค่า Who has access เป็น Anyone',
+            'BAD_RESPONSE'
+          );
+        }
+        return data;
+      }
+
+      // ส่งข้อมูลเช็คอิน/เช็คเอาท์: ใช้ Content-Type text/plain เพื่อหลีกเลี่ยง CORS preflight
+      async function submitAttendance(payload) {
+        const timeout = createTimeout(SUBMIT_FETCH_TIMEOUT_MS);
+        let response;
+        let text;
+        try {
+          response = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            signal: timeout.signal
+          });
+          text = await response.text();
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new AppError('การบันทึกใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง (ระบบป้องกันการบันทึกซ้ำให้อัตโนมัติ)', 'TIMEOUT');
+          }
+          throw new AppError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', 'NETWORK');
+        } finally {
+          timeout.clear();
+        }
+
+        const data = parseJsonText(text);
+        if (!response.ok) {
+          throw new AppError(
+            data && data.message ? data.message : 'เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ' + response.status + ') กรุณาลองใหม่อีกครั้ง',
+            'HTTP_ERROR'
+          );
+        }
+        if (!data) {
+          throw new AppError(
+            'ไม่สามารถอ่านผลลัพธ์จากเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง หากยังพบปัญหา กรุณาติดต่อผู้ดูแลระบบ',
+            'BAD_RESPONSE'
+          );
+        }
+        return data;
+      }
+
+      // ====== ส่งเวลาเข้า-ออกงาน ======
+      function showSuccessOverlay(data) {
+        const type = data.type === 'CheckIn' || data.type === 'CheckOut' ? data.type : currentType;
+        const meta = TYPE_META[type];
+
+        el.successTitle.textContent = meta.successTitle;
+        el.successMessage.textContent = data.message || 'บันทึกเวลาสำเร็จ';
+
+        const photoUrl = typeof data.photoUrl === 'string' ? data.photoUrl.trim() : '';
+        if (/^https:\/\//i.test(photoUrl)) {
+          el.photoLink.href = photoUrl;
+          show(el.photoLink);
+        } else {
+          el.photoLink.removeAttribute('href');
+          hide(el.photoLink);
+        }
+
+        el.closeSuccessBtn.textContent = isInLine ? 'ปิดหน้าต่าง' : 'เสร็จสิ้น';
+        el.autoCloseNote.textContent = isInLine
+          ? 'ระบบจะปิดหน้าต่างนี้โดยอัตโนมัติภายใน 2 วินาที'
+          : 'คุณสามารถปิดแท็บนี้ได้เลย';
+
+        show(el.successOverlay);
+        document.body.classList.add('modal-open');
+        try { el.closeSuccessBtn.focus({ preventScroll: true }); } catch (err) { /* ไม่ต้องทำอะไร */ }
+
+        clearTimeout(autoCloseTimer);
+        if (isInLine) {
+          autoCloseTimer = setTimeout(function () {
+            closeLiffWindow();
+          }, 2000);
+        }
+      }
+
+      function closeLiffWindow() {
+        clearTimeout(autoCloseTimer);
+        if (!isInLine || !isLiffReady) {
+          window.location.reload();
+          return;
+        }
+        try {
+          liff.closeWindow();
+        } catch (err) {
+          console.error('liff.closeWindow failed', err);
+          el.autoCloseNote.textContent = 'ไม่สามารถปิดหน้าต่างอัตโนมัติได้ กรุณาปิดหน้าต่างนี้ด้วยตนเอง';
+        }
+      }
+
+      function handleSubmitSuccess(data) {
+        isSubmitting = false;
+        appState = 'success';
+        renderUi();
+        stopCameraStream();
+        showSuccessOverlay(data);
+      }
+
+      async function handleConfirm() {
+        if (isSubmitting || appState !== 'ready' || cameraState !== 'captured') return;
+        if (!capturedDataUrl) {
+          showActionError('ไม่พบรูปถ่ายยืนยันตัวตน กรุณากด "ถ่ายใหม่" แล้วลองอีกครั้ง');
+          return;
+        }
+
+        const selectedBranch = getSelectedBranch();
+        if (!selectedBranch) {
+          showActionError('ไม่พบสาขาที่เลือก กรุณาเลือกสาขาใหม่');
+          return;
+        }
+        if (!TYPE_META[currentType]) {
+          showActionError('ประเภทรายการไม่ถูกต้อง กรุณาเลือกรายการใหม่');
+          return;
+        }
+        if (navigator.onLine === false) {
+          showActionError('ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาเชื่อมต่อ Wi-Fi หรือข้อมูลมือถือแล้วลองใหม่อีกครั้ง');
+          return;
+        }
+
+        hideActionError();
+        isSubmitting = true;
+        appState = 'submitting';
+        el.confirmBtnLabel.textContent = 'กำลังตรวจสอบตำแหน่ง...';
+        renderUi();
+
+        let data;
+        try {
+          const position = await getCurrentPositionPromise();
+          const coords = position && position.coords ? position.coords : null;
+          if (!coords) throw new AppError('ไม่สามารถอ่านค่าพิกัดตำแหน่งได้ กรุณาลองใหม่อีกครั้ง', 'GPS_INVALID');
+
+          const lat = Number(coords.latitude);
+          const lng = Number(coords.longitude);
+          const accuracy = Number(coords.accuracy);
+
+          if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+            throw new AppError('พิกัดตำแหน่งที่ได้รับไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง', 'GPS_INVALID');
+          }
+          if (!isFinite(accuracy) || accuracy < 0) {
+            throw new AppError('ไม่สามารถตรวจสอบความแม่นยำของตำแหน่งได้ กรุณาลองใหม่อีกครั้ง', 'GPS_INVALID');
+          }
+          if (accuracy > MAX_GPS_ACCURACY) {
+            throw new AppError(
+              'สัญญาณ GPS คลาดเคลื่อนประมาณ ±' + Math.round(accuracy) + ' เมตร (ค่าที่อนุญาตไม่เกิน ' + MAX_GPS_ACCURACY +
+                ' เมตร) กรุณาขยับไปจุดที่สัญญาณชัดเจนขึ้นหรือเปิด Wi-Fi แล้วลองใหม่อีกครั้ง',
+              'GPS_ACCURACY'
+            );
+          }
+          if (navigator.onLine === false) {
+            throw new AppError('ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาเชื่อมต่อ Wi-Fi หรือข้อมูลมือถือแล้วลองใหม่อีกครั้ง', 'OFFLINE');
+          }
+
+          el.confirmBtnLabel.textContent = 'กำลังบันทึกข้อมูล...';
+
+          // ไม่ส่งวันที่/เวลาจาก Client — Server จะใช้ new Date() ของตัวเองเท่านั้น
+          const payload = {
+            userId: userId,
+            type: currentType,
+            branchId: selectedBranch.id,
+            lat: lat,
+            lng: lng,
+            accuracy: accuracy,
+            imageBase64: capturedDataUrl
+          };
+
+          data = await submitAttendance(payload);
+          if (!data.ok) {
+            const serverError = new AppError(data.message || 'ไม่สามารถบันทึกเวลาได้ กรุณาลองใหม่อีกครั้ง', data.code || 'SERVER_ERROR');
+            serverError.data = data;
+            throw serverError;
+          }
+        } catch (err) {
+          console.error('submit failed', err);
+          isSubmitting = false;
+          appState = 'ready';
+          renderUi();
+          showActionError(err && err.message ? err.message : 'ไม่สามารถบันทึกเวลาได้ กรุณาลองใหม่อีกครั้ง');
+          return;
+        }
+
+        handleSubmitSuccess(data);
+      }
+
+      // ====== โหลดข้อมูลจาก GAS และเริ่มแอป ======
+      async function loadInitialData() {
+        setLoadingText('กำลังตรวจสอบสิทธิ์และโหลดข้อมูลสาขา...');
+        let data;
+        try {
+          data = await fetchInitData(userId);
+        } catch (err) {
+          console.error('fetchInitData failed', err);
+          showFatal(
+            'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ',
+            err && err.message ? err.message : 'ไม่สามารถโหลดข้อมูลจากเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง',
+            true
+          );
+          return;
+        }
+
+        if (!data.ok) {
+          showFatal(
+            'โหลดข้อมูลไม่สำเร็จ',
+            data.message || 'เซิร์ฟเวอร์ไม่สามารถส่งข้อมูลเริ่มต้นได้ กรุณาลองใหม่อีกครั้ง',
+            true
+          );
+          return;
+        }
+
+        // รับเฉพาะ id และ name ของสาขา (ไม่รับ/ไม่เก็บพิกัดหรือรัศมีจาก Client)
+        const rawBranches = Array.isArray(data.branches) ? data.branches : [];
+        const seen = Object.create(null);
+        branches = [];
+        rawBranches.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          const id = String(item.id === null || item.id === undefined ? '' : item.id).trim();
+          const name = String(item.name === null || item.name === undefined ? '' : item.name).trim();
+          if (!id || !name || seen[id]) return;
+          seen[id] = true;
+          branches.push({ id: id, name: name });
+        });
+
+        employee = data.employee && typeof data.employee === 'object' ? data.employee : null;
+        if (!employee) {
+          showNotFound();
+          return;
+        }
+        if (String(employee.status || '').trim().toLowerCase() !== 'active') {
+          showInactive();
+          return;
+        }
+        if (!branches.length) {
+          showFatal('ยังไม่มีข้อมูลสาขา', 'กรุณาเพิ่มข้อมูลสาขาในแท็บ Branches (อย่างน้อย 1 สาขา) แล้วลองใหม่อีกครั้ง', false);
+          return;
+        }
+
+        enterMainApp();
+      }
+
+      // ====== เริ่มต้นแอป: LINE LIFF -> Profile -> GAS init ======
+      async function boot() {
+        appState = 'loading';
+        setScreen('loading');
+        setLoadingText('กำลังเชื่อมต่อ LINE...');
+
+        if (isPlaceholderConfig(LIFF_ID)) {
+          showFatal('ยังไม่ได้ตั้งค่า LIFF_ID', 'กรุณาเปิดไฟล์ index.html แล้วใส่ค่า LIFF_ID ที่ได้จาก LINE Developers Console ในตัวแปร LIFF_ID ด้านบนสุดของสคริปต์', false);
+          return;
+        }
+        if (isPlaceholderConfig(GAS_API_URL)) {
+          showFatal('ยังไม่ได้ตั้งค่า GAS_API_URL', 'กรุณาเปิดไฟล์ index.html แล้วใส่ URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec) ในตัวแปร GAS_API_URL ด้านบนสุดของสคริปต์', false);
+          return;
+        }
+        if (/\/dev(\?|$)/i.test(String(GAS_API_URL).trim())) {
+          showFatal('URL ของ GAS ไม่ถูกต้อง', 'กรุณาใช้ URL ของ Web app ที่ลงท้ายด้วย /exec (ไม่ใช่ /dev) เพราะ URL แบบ /dev ใช้ได้เฉพาะเจ้าของสคริปต์ที่ล็อกอินอยู่', false);
+          return;
+        }
+        if (typeof liff === 'undefined') {
+          showFatal('โหลด LINE LIFF ไม่สำเร็จ', 'ไม่สามารถโหลดไลบรารี LINE LIFF ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', true);
+          return;
+        }
+
+        try {
+          await liff.init({ liffId: String(LIFF_ID).trim() });
+          isLiffReady = true;
+        } catch (err) {
+          console.error('liff.init failed', err);
+          showFatal(
+            'เชื่อมต่อ LINE ไม่สำเร็จ',
+            'ไม่สามารถเริ่มต้น LINE LIFF ได้ กรุณาตรวจสอบอินเทอร์เน็ต และตรวจสอบว่า LIFF ID กับ Endpoint URL ตรงกับที่ตั้งค่าใน LINE Developers Console',
+            true
+          );
+          return;
+        }
+
+        try {
+          isInLine = Boolean(liff.isInClient && liff.isInClient());
+        } catch (err) {
+          isInLine = false;
+        }
+
+        let loggedIn = false;
+        try {
+          loggedIn = Boolean(liff.isLoggedIn && liff.isLoggedIn());
+        } catch (err) {
+          loggedIn = false;
+        }
+        if (!loggedIn) {
+          // กรณีเปิดนอกแอป LINE ให้พาไปล็อกอินก่อน แล้วจึงกลับมาทำงานต่อ
+          setLoadingText('กำลังพาไปเข้าสู่ระบบ LINE...');
+          try {
+            liff.login();
+          } catch (err) {
+            console.error('liff.login failed', err);
+            showFatal('เข้าสู่ระบบ LINE ไม่สำเร็จ', 'ไม่สามารถพาไปหน้าลงชื่อเข้าใช้ LINE ได้ กรุณาเปิดแอปผ่าน LINE อีกครั้ง', true);
+          }
+          return;
+        }
+
+        setLoadingText('กำลังดึงข้อมูลบัญชี LINE...');
+        try {
+          profile = await liff.getProfile();
+        } catch (err) {
+          console.error('liff.getProfile failed', err);
+          showFatal(
+            'ดึงข้อมูลบัญชี LINE ไม่สำเร็จ',
+            'ไม่สามารถอ่านข้อมูลโปรไฟล์ LINE ได้ กรุณาตรวจสอบว่า LIFF app เปิด Scope "profile" และผู้ใช้กดอนุญาตแล้ว จากนั้นลองใหม่อีกครั้ง',
+            true
+          );
+          return;
+        }
+
+        userId = String(profile && profile.userId ? profile.userId : '').trim();
+        if (!userId) {
+          showFatal('ไม่พบรหัสผู้ใช้ LINE', 'ไม่สามารถระบุตัวตนบัญชี LINE ได้ กรุณาปิดหน้าต่างแล้วเปิดแอปจาก LINE ใหม่อีกครั้ง', true);
+          return;
+        }
+
+        await loadInitialData();
+      }
+
+      // ====== Event Listeners ======
+      function selectType(type) {
+        if (isSubmitting || appState !== 'ready' || cameraState === 'captured') return;
+        if (!TYPE_META[type] || currentType === type) return;
+        currentType = type;
+        hideActionError();
+        renderUi();
+      }
+
+      el.fatalRetryBtn.addEventListener('click', function () {
+        window.location.reload();
+      });
+
+      el.copyUserIdBtn.addEventListener('click', handleCopyUserId);
+      el.userIdBox.addEventListener('click', function () {
+        selectElementText(el.userIdBox);
+      });
+
+      el.typeCheckInBtn.addEventListener('click', function () {
+        selectType('CheckIn');
+      });
+      el.typeCheckOutBtn.addEventListener('click', function () {
+        selectType('CheckOut');
+      });
+      el.branchSelect.addEventListener('change', hideActionError);
+
+      el.captureBtn.addEventListener('click', capturePhoto);
+      el.retakeBtn.addEventListener('click', handleRetake);
+      el.cameraRetryBtn.addEventListener('click', function () {
+        startCamera();
+      });
+      el.confirmBtn.addEventListener('click', handleConfirm);
+      el.closeSuccessBtn.addEventListener('click', closeLiffWindow);
+
+      window.addEventListener('offline', function () {
+        if (appState === 'ready') {
+          showActionError('การเชื่อมต่ออินเทอร์เน็ตขาดหาย กรุณาเชื่อมต่อ Wi-Fi หรือข้อมูลมือถือก่อนบันทึกเวลา');
+        }
+      });
+
+      window.addEventListener('pagehide', function () {
+        cameraRequestSeq++;
+        stopCameraStream();
+      });
+
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted && appState === 'ready' && cameraState !== 'captured') {
+          startCamera();
+        }
+      });
+
+      // เริ่มทำงาน
+      boot().catch(function (err) {
+        console.error('boot failed', err);
+        showFatal('เกิดข้อผิดพลาดที่ไม่คาดคิด', 'กรุณาลองโหลดหน้าใหม่อีกครั้ง หากยังพบปัญหา กรุณาติดต่อผู้ดูแลระบบ', true);
+      });
+
+
+
+
+    })();
+  </script>
+</body>
+</html>

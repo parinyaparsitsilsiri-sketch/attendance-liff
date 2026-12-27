@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#047a35">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="ระบบหลังบ้านสำหรับผู้ดูแล: แดชบอร์ดการเข้างาน จัดการพนักงาน และแจ้งเตือนผ่าน LINE">
+  <title>ระบบหลังบ้าน | ระบบตอกบัตรออนไลน์</title>
+  <style>
+    :root {
+      --green-800: #035c29;
+      --green-700: #047a35;
+      --green-600: #05a948;
+      --green-500: #06c755;
+      --green-100: #dff5e7;
+      --green-50: #f0faf4;
+      --ink: #14231b;
+      --ink-soft: #5b6b61;
+      --ink-faint: #87948c;
+      --line: #e1ebe4;
+      --line-strong: #cddbd2;
+      --surface: #ffffff;
+      --surface-soft: #f6faf7;
+      --bg: #f1f6f2;
+      --danger: #d92d20;
+      --danger-ink: #a51c13;
+      --danger-soft: #fff2f1;
+      --danger-line: #f6c9c5;
+      --amber: #b45309;
+      --amber-soft: #fff6e8;
+      --amber-line: #f3d7b0;
+      --blue: #1d4ed8;
+      --blue-soft: #eef4ff;
+      --blue-line: #c9dafc;
+      --teal: #0f766e;
+      --teal-soft: #e6f7f5;
+      --violet: #6d28d9;
+      --violet-soft: #f3efff;
+      --shadow-card: 0 8px 28px rgba(21, 56, 35, 0.07);
+      --shadow-float: 0 18px 50px rgba(12, 42, 24, 0.22);
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-thai: "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Thonburi", "Sukhumvit Set", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-thai);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 520px at 8% -8%, #d9f5e5 0%, rgba(217, 245, 229, 0) 62%),
+        radial-gradient(900px 500px at 105% 8%, #e6f3ec 0%, rgba(230, 243, 236, 0) 58%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid rgba(6, 199, 85, 0.38);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--green-700);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      display: block;
+    }
+
+    .icon-sm {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* ===== หน้าจอเต็ม (Loading / Error / ไม่มีสิทธิ์) ===== */
+    .screen {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .loading-card {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background: linear-gradient(145deg, #0dd466 0%, #05a948 100%);
+      box-shadow: 0 8px 20px rgba(6, 199, 85, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .brand-mark .icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .brand-mark-lg {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+    }
+
+    .brand-mark-lg .icon {
+      width: 34px;
+      height: 34px;
+    }
+
+    .loading-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .loading-text {
+      margin: 0 0 22px;
+      min-height: 24px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #d7e8dd;
+      border-top-color: var(--green-500);
+      animation: spin 0.8s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    .spinner-center {
+      margin: 0 auto;
+    }
+
+    .spinner-sm {
+      width: 16px;
+      height: 16px;
+      border-width: 2px;
+    }
+
+    .spinner-light {
+      border-color: rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .panel-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .panel-icon .icon {
+      width: 30px;
+      height: 30px;
+    }
+
+    .panel-icon.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .panel-icon.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .panel-icon.info {
+      background: var(--green-50);
+      color: var(--green-700);
+    }
+
+    .panel-kicker {
+      margin: 0 0 6px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .panel-text {
+      margin: 0 auto 18px;
+      max-width: 420px;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .user-id-box {
+      margin: 4px 0 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--green-500);
+      background: var(--green-50);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--green-800);
+      text-align: center;
+      word-break: break-all;
+      cursor: pointer;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .field-caption {
+      margin: 12px 0 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .copy-feedback {
+      min-height: 20px;
+      margin: 0 0 4px;
+      color: var(--green-700);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .steps {
+      margin: 14px 0 4px;
+      padding: 14px 16px 14px 34px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      text-align: left;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .steps li + li {
+      margin-top: 4px;
+    }
+
+    .steps code,
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #e8f1eb;
+      color: var(--green-800);
+      word-break: break-all;
+    }
+
+    /* ===== ปุ่ม ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 13px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.995);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(180deg, #08b552 0%, #05a049 100%);
+      border-color: #04913f;
+      box-shadow: 0 8px 18px rgba(5, 169, 72, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #07ab4d 0%, #059444 100%);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: var(--line-strong);
+      box-shadow: 0 2px 8px rgba(21, 56, 35, 0.05);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-ghost {
+      color: var(--ink-soft);
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .btn-danger {
+      color: #ffffff;
+      background: linear-gradient(180deg, #e5483d 0%, #d92d20 100%);
+      border-color: #c82318;
+      box-shadow: 0 8px 18px rgba(217, 45, 32, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger-soft {
+      color: var(--danger-ink);
+      background: var(--danger-soft);
+      border-color: var(--danger-line);
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #ffe7e5;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      gap: 6px;
+    }
+
+    .btn-lg {
+      min-height: 50px;
+      border-radius: 15px;
+      font-size: 16px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 13px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-grid;
+      place-items: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .icon-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.45;
+    }
+
+    .icon-btn.is-loading .icon {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* ===== โครงหน้าแอป ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .admin-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 4px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .admin-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #0dd466 0%, #05a948 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .admin-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px calc(56px + env(safe-area-inset-bottom));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .card-sub {
+      margin: 3px 0 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-input {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 148px;
+    }
+
+    .toolbar-info {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .date-label {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .updated-at {
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 14px;
+      background: #e8f0ea;
+      border-radius: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 1 1 0;
+      min-width: max-content;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--green-800);
+      border-color: var(--line);
+      box-shadow: 0 3px 10px rgba(21, 56, 35, 0.08);
+    }
+
+    .tab-badge {
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--green-100);
+      color: var(--green-800);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .tab-badge.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--amber-line);
+      background: var(--amber-soft);
+      color: #7c3d06;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .banner .icon {
+      margin-top: 2px;
+      color: var(--amber);
+    }
+
+    .banner-content {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .banner-content strong {
+      display: block;
+      font-weight: 800;
+    }
+
+    .banner-btn {
+      flex: 0 0 auto;
+      align-self: center;
+      white-space: nowrap;
+    }
+
+    /* ===== ภาพรวม ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      padding: 14px 14px 13px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent, var(--green-500));
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft, var(--green-50));
+      color: var(--accent, var(--green-600));
+      flex: 0 0 auto;
+    }
+
+    .stat-icon .icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .stat-value small {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: 0;
+    }
+
+    .stat-sub {
+      margin-top: 3px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .tone-green { --accent: #05a948; --accent-soft: #e6f8ed; }
+    .tone-blue { --accent: #2563eb; --accent-soft: #e8f0ff; }
+    .tone-teal { --accent: #0f8f84; --accent-soft: #e2f6f3; }
+    .tone-amber { --accent: #c2720a; --accent-soft: #fff2dd; }
+    .tone-rose { --accent: #d92d20; --accent-soft: #ffeceb; }
+    .tone-violet { --accent: #6d28d9; --accent-soft: #f1eaff; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .trend-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-dot.in { background: var(--green-500); }
+    .legend-dot.out { background: #7aa7f8; }
+
+    .trend-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+
+    .trend-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 8px 4px 6px;
+      border: 1.5px solid transparent;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .trend-col:hover:not(:disabled) {
+      background: var(--green-50);
+    }
+
+    .trend-col:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .trend-col:disabled {
+      opacity: 0.6;
+    }
+
+    .trend-col[aria-pressed="true"] {
+      border-color: var(--green-500);
+      background: var(--green-50);
+    }
+
+    .trend-counts {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trend-counts .in { color: var(--green-700); }
+    .trend-counts .out { color: #3b6fd4; }
+
+    .trend-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 104px;
+      padding: 0 2px;
+    }
+
+    .trend-bar {
+      width: 10px;
+      max-width: 38%;
+      border-radius: 5px 5px 3px 3px;
+      min-height: 3px;
+      transition: height 0.25s ease;
+    }
+
+    .trend-bar.in { background: linear-gradient(180deg, #2ad473 0%, #05a948 100%); }
+    .trend-bar.out { background: linear-gradient(180deg, #9dbfef 0%, #6f9ef0 100%); }
+    .trend-bar.zero { background: #dbe6df; }
+
+    .trend-day {
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .trend-col[aria-pressed="true"] .trend-day {
+      color: var(--green-800);
+    }
+
+    .roster-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--green-700);
+      border-color: var(--green-700);
+      color: #ffffff;
+    }
+
+    .roster-count {
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .roster-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roster-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .roster-avatar,
+    .emp-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: var(--green-100);
+      color: var(--green-800);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .roster-avatar.is-inactive,
+    .emp-avatar.is-inactive {
+      background: #e9eeeb;
+      color: #6b7a71;
+    }
+
+    .roster-avatar.is-unknown {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .roster-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .roster-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+    }
+
+    .roster-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .roster-emp {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: #e9f1eb;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .roster-meta {
+      margin-top: 2px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .roster-times {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 6px;
+      margin-top: 6px;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      background: #eef4f0;
+      color: var(--ink-soft);
+    }
+
+    .time-pill.in {
+      background: var(--green-100);
+      color: var(--green-800);
+    }
+
+    .time-pill.out {
+      background: var(--blue-soft);
+      color: #1e40af;
+    }
+
+    .time-pill.missing {
+      background: transparent;
+      border: 1px dashed var(--line-strong);
+      color: var(--ink-faint);
+      font-weight: 600;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .chip .icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    .chip-working { background: var(--green-100); color: var(--green-800); border-color: #b9e6ca; }
+    .chip-done { background: var(--blue-soft); color: #1d4ed8; border-color: var(--blue-line); }
+    .chip-notyet { background: #eef1ef; color: #5b6b61; border-color: #dbe4de; }
+    .chip-checkoutonly { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+    .chip-inactive { background: #eef1ef; color: #6b7a71; border-color: #dbe4de; }
+    .chip-unknown { background: var(--violet-soft); color: var(--violet); border-color: #ddd0fb; }
+    .chip-active { background: var(--green-100); color: var(--green-800); border-color: #b9e6ca; }
+
+    .roster-chip {
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    .roster-note {
+      margin: 10px 0 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    /* ===== พนักงาน ===== */
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .search-box .icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px 9px 38px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      font-size: 14.5px;
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .select-control {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .emp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .emp-toolbar .search-box {
+      flex: 1 1 200px;
+    }
+
+    .emp-toolbar .select-control {
+      flex: 0 1 150px;
+    }
+
+    .emp-summary {
+      margin: 0 0 10px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .employee-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .emp-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface-soft);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .emp-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .emp-identity {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .emp-name {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .emp-id-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      margin-top: 2px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+    }
+
+    .emp-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .emp-line-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .emp-line-label {
+      flex: 0 0 auto;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .emp-line-id {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .emp-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--ink-soft);
+      border: 1.5px dashed var(--line-strong);
+      border-radius: 16px;
+      background: var(--surface-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* ===== บันทึกเวลา ===== */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 10px 12px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface-soft);
+    }
+
+    .log-time-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 82px;
+    }
+
+    .log-time {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-main {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    .log-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .log-meta {
+      margin-top: 2px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .log-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      margin-top: 6px;
+    }
+
+    .fact-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: #eaf2ec;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+
+    .log-side {
+      flex: 0 0 auto;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .log-photo {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--green-700);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .log-photo:hover {
+      background: var(--green-50);
+    }
+
+    .log-photo.disabled {
+      color: var(--ink-faint);
+      pointer-events: none;
+      background: transparent;
+    }
+
+    /* ===== แจ้งเตือน ===== */
+    .notify-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .notify-status-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .notify-status-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: var(--green-100);
+      color: var(--green-700);
+    }
+
+    .notify-status-icon.off {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .kv-list {
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+
+    .kv-key {
+      color: var(--ink-soft);
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+
+    .kv-val {
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+      min-width: 0;
+    }
+
+    .kv-val.ok { color: var(--green-700); }
+    .kv-val.off { color: var(--amber); }
+    .kv-val code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .alert {
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-line);
+      color: var(--danger-ink);
+    }
+
+    .alert-info {
+      background: var(--green-50);
+      border: 1px solid #c5e8d2;
+      color: #14532d;
+    }
+
+    .alert-warn {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-line);
+      color: #7c3d06;
+    }
+
+    .alert strong {
+      font-weight: 800;
+    }
+
+    .test-result {
+      margin-top: 12px;
+    }
+
+    .result-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .result-item .icon {
+      margin-top: 2px;
+    }
+
+    .result-item.ok .icon { color: var(--green-600); }
+    .result-item.fail .icon { color: var(--danger); }
+
+    .guide-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+
+    .guide-list li + li {
+      margin-top: 4px;
+    }
+
+    .guide-list strong {
+      color: var(--ink);
+    }
+
+    /* ===== Modal ===== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 26, 16, 0.52);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    .modal-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow-float);
+      animation: modal-in 0.2s ease-out;
+    }
+
+    .modal-sm {
+      max-width: 420px;
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .modal-close:hover:not(:disabled) {
+      background: #eaf2ec;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 6px 18px 8px;
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      padding: 12px 18px 18px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .field .req {
+      color: var(--danger);
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      font-size: 15px;
+    }
+
+    .input[readonly] {
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+    }
+
+    .input[aria-invalid="true"],
+    .select[aria-invalid="true"] {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .field-hint {
+      margin: 5px 0 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-with-btn .input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .modal-error {
+      margin: 2px 0 10px;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 200;
+      max-width: min(92vw, 440px);
+      padding: 11px 16px;
+      border-radius: 13px;
+      background: #12291c;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      box-shadow: 0 12px 34px rgba(8, 24, 14, 0.35);
+      animation: toast-in 0.2s ease-out;
+    }
+
+    .toast.error {
+      background: #8f1d15;
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 560px) {
+      .tabs {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+
+      .tab-btn {
+        flex: 1 1 calc(50% - 3px);
+        min-width: 0;
+      }
+    }
+
+    @media (min-width: 600px) {
+      body {
+        font-size: 15.5px;
+      }
+
+      .layout {
+        padding: 20px 20px calc(64px + env(safe-area-inset-bottom));
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .employee-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .modal {
+        align-items: center;
+      }
+
+      .modal-foot {
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+
+      .modal-foot .btn {
+        min-width: 132px;
+      }
+
+      .topbar-inner {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .overview-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .notify-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .roster-row {
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .stats-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <div class="screen">
+      <div class="panel">
+        <div class="panel-icon danger" aria-hidden="true">!</div>
+        <h2 class="panel-title">ต้องเปิดใช้งาน JavaScript</h2>
+        <p class="panel-text">ระบบหลังบ้านจำเป็นต้องใช้ JavaScript กรุณาเปิดใช้งานแล้วโหลดหน้านี้ใหม่อีกครั้ง</p>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- ===== หน้าจอโหลด ===== -->
+  <div id="loadingScreen" class="screen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="brand-mark brand-mark-lg" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+      </div>
+      <h1 class="loading-title">ระบบหลังบ้าน</h1>
+      <p id="loadingText" class="loading-text">กำลังเชื่อมต่อ LINE...</p>
+      <div class="spinner spinner-center" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- ===== หน้าจอผิดพลาดทั่วไป ===== -->
+  <div id="authScreen" class="screen hidden" role="alert">
+    <div class="panel">
+      <div class="panel-icon danger" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+      </div>
+      <p id="authKicker" class="panel-kicker">ไม่สามารถดำเนินการต่อได้</p>
+      <h2 id="authTitle" class="panel-title">เชื่อมต่อไม่สำเร็จ</h2>
+      <p id="authMessage" class="panel-text"></p>
+      <div class="panel-actions">
+        <button id="authRetryBtn" type="button" class="btn btn-primary btn-lg btn-block">ลองใหม่อีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== หน้าจอไม่มีสิทธิ์ผู้ดูแล ===== -->
+  <div id="deniedScreen" class="screen hidden" role="alert">
+    <div class="panel">
+      <div id="deniedIcon" class="panel-icon warn" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <p id="deniedKicker" class="panel-kicker">ไม่มีสิทธิ์เข้าถึง</p>
+      <h2 id="deniedTitle" class="panel-title">บัญชีนี้ยังไม่ใช่ผู้ดูแลระบบ</h2>
+      <p id="deniedMessage" class="panel-text"></p>
+      <div id="deniedUserIdWrap" class="hidden">
+        <p class="field-caption">รหัสผู้ใช้ LINE (userId) ของคุณ</p>
+        <div id="deniedUserIdBox" class="user-id-box" tabindex="0" role="textbox" aria-readonly="true" aria-label="รหัสผู้ใช้ LINE สำหรับส่งให้ผู้ดูแลระบบ"></div>
+      </div>
+      <ol id="deniedSteps" class="steps hidden"></ol>
+      <p id="deniedCopyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
+      <div class="panel-actions">
+        <button id="deniedCopyBtn" type="button" class="btn btn-primary btn-block hidden">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+          <span id="deniedCopyLabel">คัดลอกรหัสผู้ใช้ LINE</span>
+        </button>
+        <button id="deniedRetryBtn" type="button" class="btn btn-secondary btn-block">โหลดหน้าใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== หน้าแอปหลัก ===== -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+          </div>
+          <div style="min-width:0">
+            <h1 class="brand-title">ระบบหลังบ้าน</h1>
+            <p class="brand-sub">แดชบอร์ด · พนักงาน · แจ้งเตือน</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="admin-chip" title="ผู้ดูแลระบบที่กำลังใช้งาน">
+            <span id="adminAvatar" class="admin-avatar" aria-hidden="true">ผ</span>
+            <span id="adminName" class="admin-name">ผู้ดูแลระบบ</span>
+          </div>
+          <button id="refreshBtn" type="button" class="icon-btn" aria-label="รีเฟรชข้อมูล" title="รีเฟรชข้อมูล">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3"/><path d="M20 20v-4h-4"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- แถบเลือกวันที่ -->
+      <section class="toolbar" aria-label="เลือกวันที่">
+        <div class="date-nav">
+          <button id="prevDateBtn" type="button" class="icon-btn" aria-label="วันก่อนหน้า" title="วันก่อนหน้า">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <input id="dateInput" class="date-input" type="date" aria-label="เลือกวันที่" title="เลือกวันที่">
+          <button id="nextDateBtn" type="button" class="icon-btn" aria-label="วันถัดไป" title="วันถัดไป">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <button id="todayBtn" type="button" class="btn btn-secondary">วันนี้</button>
+        <div class="toolbar-info">
+          <span id="selectedDateLabel" class="date-label">—</span>
+          <span id="updatedAtText" class="updated-at"></span>
+        </div>
+      </section>
+
+      <!-- แบนเนอร์เตือนการตั้งค่าแจ้งเตือน -->
+      <div id="notifyBanner" class="banner hidden" role="status">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 4-2 5-2 7h16c0-2-2-3-2-7a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <div class="banner-content">
+          <strong>ยังตั้งค่าการแจ้งเตือน LINE ไม่ครบ</strong>
+          <span id="notifyBannerText"></span>
+        </div>
+        <button id="notifyBannerBtn" type="button" class="btn btn-secondary btn-sm banner-btn">ดูวิธีตั้งค่า</button>
+      </div>
+
+      <!-- แท็บ -->
+      <div class="tabs" role="tablist" aria-label="เมนูหลังบ้าน">
+        <button id="tabBtnOverview" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-overview" data-tab="overview">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          ภาพรวม
+        </button>
+        <button id="tabBtnEmployees" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-employees" data-tab="employees">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          พนักงาน
+          <span id="tabEmpCount" class="tab-badge hidden">0</span>
+        </button>
+        <button id="tabBtnLogs" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-logs" data-tab="logs">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          บันทึกเวลา
+          <span id="tabLogCount" class="tab-badge hidden">0</span>
+        </button>
+        <button id="tabBtnNotify" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-notify" data-tab="notify">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 4-2 5-2 7h16c0-2-2-3-2-7a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+          แจ้งเตือน
+          <span id="tabNotifyDot" class="tab-badge warn hidden">!</span>
+        </button>
+      </div>
+
+      <!-- ===== แท็บภาพรวม ===== -->
+      <section id="tab-overview" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnOverview">
+        <div id="statsGrid" class="stats-grid" aria-live="polite"></div>
+        <div class="overview-grid">
+          <section class="card" aria-labelledby="trendTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="trendTitle" class="card-title">แนวโน้ม 7 วัน</h2>
+                <p class="card-sub">จำนวนพนักงานที่เข้างานและออกงานต่อวัน (กดที่วันเพื่อดูข้อมูล)</p>
+              </div>
+              <div class="trend-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-dot in"></span>เข้างาน</span>
+                <span class="legend-item"><span class="legend-dot out"></span>ออกงาน</span>
+              </div>
+            </div>
+            <div id="trendChart" class="trend-chart" role="group" aria-label="กราฟจำนวนพนักงานย้อนหลัง 7 วัน"></div>
+          </section>
+
+          <section class="card" aria-labelledby="rosterTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="rosterTitle" class="card-title">สถานะพนักงาน</h2>
+                <p id="rosterSub" class="card-sub">—</p>
+              </div>
+            </div>
+            <div class="roster-tools">
+              <div id="rosterFilters" class="filter-chips" role="group" aria-label="กรองตามสถานะ">
+                <button type="button" class="filter-chip" data-rfilter="all" aria-pressed="true">ทั้งหมด</button>
+                <button type="button" class="filter-chip" data-rfilter="working" aria-pressed="false">กำลังทำงาน</button>
+                <button type="button" class="filter-chip" data-rfilter="done" aria-pressed="false">เข้า–ออกครบ</button>
+                <button type="button" class="filter-chip" data-rfilter="not_arrived" aria-pressed="false">ยังไม่เข้างาน</button>
+              </div>
+              <span id="rosterCount" class="roster-count"></span>
+            </div>
+            <ul id="rosterList" class="roster-list"></ul>
+            <div id="rosterEmpty" class="empty-state hidden"></div>
+            <p id="rosterNote" class="roster-note hidden"></p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ===== แท็บพนักงาน ===== -->
+      <section id="tab-employees" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnEmployees">
+        <section class="card" aria-labelledby="empTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="empTitle" class="card-title">จัดการพนักงาน</h2>
+              <p class="card-sub">เพิ่ม แก้ไข ระงับ หรือลบพนักงานในแท็บ Employees</p>
+            </div>
+            <button id="empAddBtn" type="button" class="btn btn-primary btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              เพิ่มพนักงาน
+            </button>
+          </div>
+          <div class="emp-toolbar">
+            <label class="search-box">
+              <span class="sr-only">ค้นหาพนักงาน</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="empSearch" type="search" placeholder="ค้นหาชื่อ รหัสพนักงาน หรือ LINE ID" autocomplete="off" enterkeyhint="search">
+            </label>
+            <select id="empStatusFilter" class="select-control" aria-label="กรองตามสถานะ">
+              <option value="all">ทุกสถานะ</option>
+              <option value="active">ใช้งาน (Active)</option>
+              <option value="inactive">ระงับ (Inactive)</option>
+            </select>
+          </div>
+          <p id="empSummary" class="emp-summary"></p>
+          <div id="empList" class="employee-list"></div>
+          <div id="empEmpty" class="empty-state hidden"></div>
+        </section>
+      </section>
+
+      <!-- ===== แท็บบันทึกเวลา ===== -->
+      <section id="tab-logs" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnLogs">
+        <section class="card" aria-labelledby="logTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="logTitle" class="card-title">บันทึกเวลาเข้า–ออกงาน</h2>
+              <p id="logSummary" class="card-sub">—</p>
+            </div>
+          </div>
+          <div id="logList" class="log-list"></div>
+          <div id="logEmpty" class="empty-state hidden"></div>
+          <p id="logNote" class="roster-note hidden"></p>
+        </section>
+      </section>
+
+      <!-- ===== แท็บแจ้งเตือน ===== -->
+      <section id="tab-notify" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnNotify">
+        <div class="notify-grid">
+          <section id="notifyStatusCard" class="card" aria-labelledby="notifyStatusTitle"></section>
+          <section class="card" aria-labelledby="notifyTestTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="notifyTestTitle" class="card-title">ทดสอบการแจ้งเตือน</h2>
+                <p class="card-sub">ส่งข้อความทดสอบไปยังผู้รับทุกปลายทางที่ตั้งค่าไว้</p>
+              </div>
+            </div>
+            <button id="notifyTestBtn" type="button" class="btn btn-primary btn-block">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              <span id="notifyTestLabel">ส่งข้อความทดสอบ</span>
+            </button>
+            <div id="notifyTestResult" class="test-result hidden" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="notifyGuideTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="notifyGuideTitle" class="card-title">วิธีตั้งค่าการแจ้งเตือนเจ้านายผ่าน LINE</h2>
+              <p class="card-sub">ตั้งค่าครั้งเดียวใน Apps Script โดยไม่ต้องแก้โค้ด</p>
+            </div>
+          </div>
+          <ol class="guide-list">
+            <li>สร้าง <strong>Messaging API channel</strong> ใน LINE Official Account Manager หรือ LINE Developers Console แล้วเพิ่มเพื่อน (OA) ด้วยบัญชี LINE ของเจ้านาย/ผู้รับแจ้งเตือน</li>
+            <li>คัดลอก <strong>Channel access token (long-lived)</strong> จากแท็บ Basic settings ของ Messaging API channel</li>
+            <li>หา <strong>userId</strong> ของเจ้านาย (ขึ้นต้นด้วย <code class="inline-code">U</code>) หรือ <strong>groupId</strong> ของกลุ่ม (ขึ้นต้นด้วย <code class="inline-code">C</code>) แล้วนำไปใส่ใน <code class="inline-code">BOSS_NOTIFY_IDS</code> คั่นหลายคนด้วยจุลภาค</li>
+            <li>ไปที่ Apps Script → <strong>Project Settings → Script Properties</strong> แล้วเพิ่ม <code class="inline-code">LINE_CHANNEL_ACCESS_TOKEN</code> และ <code class="inline-code">BOSS_NOTIFY_IDS</code></li>
+            <li>หากต้องการแจ้งเตือนตอนออกงานด้วย ให้เพิ่ม <code class="inline-code">NOTIFY_TYPES</code> เป็น <code class="inline-code">CheckIn,CheckOut</code> (ค่าเริ่มต้นแจ้งเฉพาะเข้างาน)</li>
+            <li>กลับมากด <strong>ส่งข้อความทดสอบ</strong> เพื่อตรวจสอบว่าผู้รับได้รับข้อความ</li>
+          </ol>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== Modal เพิ่ม/แก้ไขพนักงาน ===== -->
+  <div id="employeeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="employeeModalTitle">
+    <div id="empModalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="employeeModalTitle" class="modal-title">เพิ่มพนักงาน</h2>
+        <button id="empCloseBtn" type="button" class="modal-close" aria-label="ปิดหน้าต่าง">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form id="employeeForm" novalidate>
+        <div class="modal-body">
+          <div id="empFormError" class="alert alert-error modal-error hidden" role="alert"></div>
+          <input id="fMode" type="hidden" value="create">
+          <div class="field">
+            <label for="fLineUserId">LINE User ID <span class="req">*</span></label>
+            <div class="input-with-btn">
+              <input id="fLineUserId" class="input" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" placeholder="เช่น U1234567890abcdef..." required>
+              <button id="copyLineUserIdBtn" type="button" class="icon-btn hidden" aria-label="คัดลอก LINE User ID" title="คัดลอก LINE User ID">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+              </button>
+            </div>
+            <p id="lineUserIdHint" class="field-hint">รหัสผู้ใช้ LINE ของพนักงาน (ขึ้นต้นด้วย U) พนักงานสามารถคัดลอกจากหน้าแอปตอกบัตรได้เมื่อยังไม่พบข้อมูลในระบบ</p>
+          </div>
+          <div class="field">
+            <label for="fEmpId">รหัสพนักงาน (EmpID) <span class="req">*</span></label>
+            <input id="fEmpId" class="input" type="text" autocomplete="off" maxlength="50" placeholder="เช่น EMP001" required>
+          </div>
+          <div class="field">
+            <label for="fEmpName">ชื่อ–นามสกุล <span class="req">*</span></label>
+            <input id="fEmpName" class="input" type="text" autocomplete="off" maxlength="100" placeholder="เช่น สมชาย ใจดี" required>
+          </div>
+          <div class="field">
+            <label for="fBranch">สาขาเริ่มต้น <span class="req">*</span></label>
+            <select id="fBranch" class="select" required></select>
+            <p class="field-hint">ใช้เป็นสาขาอัตโนมัติเมื่อพนักงานไม่ได้เลือกสาขา</p>
+          </div>
+          <div class="field">
+            <label for="fStatus">สถานะบัญชี <span class="req">*</span></label>
+            <select id="fStatus" class="select" required>
+              <option value="Active">ใช้งาน (Active) — เช็คอิน–เช็คเอาท์ได้ตามปกติ</option>
+              <option value="Inactive">ระงับ (Inactive) — ไม่สามารถใช้งานได้</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="empCancelBtn" type="button" class="btn btn-secondary">ยกเลิก</button>
+          <button id="empSaveBtn" type="submit" class="btn btn-primary">
+            <span id="empSaveLabel">บันทึกพนักงาน</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal ยืนยันการลบ ===== -->
+  <div id="deleteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div id="deleteBackdrop" class="modal-backdrop"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="deleteModalTitle" class="modal-title">ลบพนักงาน?</h2>
+        <button id="deleteCloseBtn" type="button" class="modal-close" aria-label="ปิดหน้าต่าง">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalText" class="panel-text" style="margin:0 0 10px;max-width:none;text-align:left"></p>
+        <div id="deleteError" class="alert alert-error hidden" role="alert"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="deleteCancelBtn" type="button" class="btn btn-secondary">ยกเลิก</button>
+        <button id="deleteConfirmBtn" type="button" class="btn btn-danger">
+          <span id="deleteConfirmLabel">ลบพนักงาน</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ====== ตั้งค่าหลัก (แก้ไขก่อนอัปโหลดขึ้น GitHub Pages) ======
+      // ADMIN_LIFF_ID = LIFF ID ของ LIFF app ที่ชี้ Endpoint URL มาที่หน้า admin.html นี้
+      // GAS_API_URL   = URL ของ Google Apps Script Web app (ลงท้ายด้วย /exec) เดียวกับที่ใช้ใน index.html
+      const ADMIN_LIFF_ID = 'YOUR_ADMIN_LIFF_ID';
+      const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzWOAGM2FWLm_iRHquzpbqxomvG4EcO6N2PWrjXrtY7KeNdtrW0wn2jgy43ULBi6ijx/exec';
+
+      // ====== ค่าคงที่ของฝั่ง Frontend ======
+      const API_TIMEOUT_MS = 30000;
+      const AUTO_REFRESH_MS = 60000; // รีเฟรชอัตโนมัติเมื่อเปิดดูข้อมูลวันนี้ (มิลลิวินาที)
+
+      const TYPE_META = {
+        CheckIn: { label: 'เข้างาน', chipClass: 'chip-working' },
+        CheckOut: { label: 'ออกงาน', chipClass: 'chip-done' }
+      };
+
+      const ROSTER_STATE_META = {
+        working: { label: 'กำลังทำงาน', chipClass: 'chip-working' },
+        checked_out: { label: 'เข้า–ออกครบแล้ว', chipClass: 'chip-done' },
+        not_arrived: { label: 'ยังไม่เข้างาน', chipClass: 'chip-notyet' },
+        checkout_only: { label: 'ออกงานแล้ว (ไม่พบเข้างาน)', chipClass: 'chip-checkoutonly' }
+      };
+
+      const MISSING_PROP_LABELS = {
+        LINE_CHANNEL_ACCESS_TOKEN: 'Channel access token',
+        BOSS_NOTIFY_IDS: 'รายชื่อผู้รับแจ้งเตือน (BOSS_NOTIFY_IDS)',
+        LINE_LOGIN_CHANNEL_ID: 'LINE Login Channel ID',
+        ADMIN_LINE_USER_IDS: 'รายชื่อผู้ดูแลระบบ'
+      };
+
+      // ====== ไอคอน SVG (สำหรับสร้าง HTML แบบไดนามิก) ======
+      function iconSvg(inner) {
+        return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+      }
+
+      const ICONS = {
+        userCheck: iconSvg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/>'),
+        activity: iconSvg('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'),
+        checkCircle: iconSvg('<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
+        clock: iconSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+        users: iconSvg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+        list: iconSvg('<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/>'),
+        bell: iconSvg('<path d="M12 3a6 6 0 0 0-6 6c0 4-2 5-2 7h16c0-2-2-3-2-7a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+        copy: iconSvg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'),
+        edit: iconSvg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+        trash: iconSvg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>'),
+        image: iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/>'),
+        check: iconSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+        x: iconSvg('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>'),
+        alert: iconSvg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/>'),
+        lock: iconSvg('<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')
+      };
+
+      // ====== อ้างอิงองค์ประกอบในหน้า ======
+      const $ = function (id) { return document.getElementById(id); };
+      const el = {
+        loadingScreen: $('loadingScreen'),
+        loadingText: $('loadingText'),
+        authScreen: $('authScreen'),
+        authKicker: $('authKicker'),
+        authTitle: $('authTitle'),
+        authMessage: $('authMessage'),
+        authRetryBtn: $('authRetryBtn'),
+        deniedScreen: $('deniedScreen'),
+        deniedIcon: $('deniedIcon'),
+        deniedKicker: $('deniedKicker'),
+        deniedTitle: $('deniedTitle'),
+        deniedMessage: $('deniedMessage'),
+        deniedUserIdWrap: $('deniedUserIdWrap'),
+        deniedUserIdBox: $('deniedUserIdBox'),
+        deniedSteps: $('deniedSteps'),
+        deniedCopyFeedback: $('deniedCopyFeedback'),
+        deniedCopyBtn: $('deniedCopyBtn'),
+        deniedCopyLabel: $('deniedCopyLabel'),
+        deniedRetryBtn: $('deniedRetryBtn'),
+        appShell: $('appShell'),
+        adminAvatar: $('adminAvatar'),
+        adminName: $('adminName'),
+        refreshBtn: $('refreshBtn'),
+        prevDateBtn: $('prevDateBtn'),
+        dateInput: $('dateInput'),
+        nextDateBtn: $('nextDateBtn'),
+        todayBtn: $('todayBtn'),
+        selectedDateLabel: $('selectedDateLabel'),
+        updatedAtText: $('updatedAtText'),
+        notifyBanner: $('notifyBanner'),
+        notifyBannerText: $('notifyBannerText'),
+        notifyBannerBtn: $('notifyBannerBtn'),
+        tabEmpCount: $('tabEmpCount'),
+        tabLogCount: $('tabLogCount'),
+        tabNotifyDot: $('tabNotifyDot'),
+        tabPanels: {
+          overview: $('tab-overview'),
+          employees: $('tab-employees'),
+          logs: $('tab-logs'),
+          notify: $('tab-notify')
+        },
+        tabButtons: Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-tab]')),
+        statsGrid: $('statsGrid'),
+        trendChart: $('trendChart'),
+        rosterSub: $('rosterSub'),
+        rosterFilters: $('rosterFilters'),
+        rosterCount: $('rosterCount'),
+        rosterList: $('rosterList'),
+        rosterEmpty: $('rosterEmpty'),
+        rosterNote: $('rosterNote'),
+        empAddBtn: $('empAddBtn'),
+        empSearch: $('empSearch'),
+        empStatusFilter: $('empStatusFilter'),
+        empSummary: $('empSummary'),
+        empList: $('empList'),
+        empEmpty: $('empEmpty'),
+        logSummary: $('logSummary'),
+        logList: $('logList'),
+        logEmpty: $('logEmpty'),
+        logNote: $('logNote'),
+        notifyStatusCard: $('notifyStatusCard'),
+        notifyTestBtn: $('notifyTestBtn'),
+        notifyTestLabel: $('notifyTestLabel'),
+        notifyTestResult: $('notifyTestResult'),
+        employeeModal: $('employeeModal'),
+        empModalBackdrop: $('empModalBackdrop'),
+        employeeModalTitle: $('employeeModalTitle'),
+        empCloseBtn: $('empCloseBtn'),
+        employeeForm: $('employeeForm'),
+        empFormError: $('empFormError'),
+        fMode: $('fMode'),
+        fLineUserId: $('fLineUserId'),
+        copyLineUserIdBtn: $('copyLineUserIdBtn'),
+        lineUserIdHint: $('lineUserIdHint'),
+        fEmpId: $('fEmpId'),
+        fEmpName: $('fEmpName'),
+        fBranch: $('fBranch'),
+        fStatus: $('fStatus'),
+        empCancelBtn: $('empCancelBtn'),
+        empSaveBtn: $('empSaveBtn'),
+        empSaveLabel: $('empSaveLabel'),
+        deleteModal: $('deleteModal'),
+        deleteBackdrop: $('deleteBackdrop'),
+        deleteModalTitle: $('deleteModalTitle'),
+        deleteCloseBtn: $('deleteCloseBtn'),
+        deleteModalText: $('deleteModalText'),
+        deleteError: $('deleteError'),
+        deleteCancelBtn: $('deleteCancelBtn'),
+        deleteConfirmBtn: $('deleteConfirmBtn'),
+        deleteConfirmLabel: $('deleteConfirmLabel'),
+        toast: $('toast')
+      };
+
+      // ====== สถานะของแอป ======
+      const state = {
+        idToken: '',
+        profileName: '',
+        adminUserId: '',
+        selectedDate: '',
+        today: '',
+        data: null,
+        activeTab: 'overview',
+        rosterFilter: 'all',
+        empSearch: '',
+        empStatusFilter: 'all',
+        loading: false,
+        loadSeq: 0,
+        submitting: false,
+        testSubmitting: false,
+        testResult: null,
+        modal: null,
+        pendingDelete: null,
+        lastFocus: null,
+        lastLoadedAt: 0,
+        autoTimer: null,
+        toastTimer: null,
+        copyFeedbackTimer: null
+      };
+
+      // ====== ตัวช่วยทั่วไป ======
+      function pad2(value) {
+        return value < 10 ? '0' + value : String(value);
+      }
+
+      function esc(value) {
+        return String(value === undefined || value === null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isPlaceholderConfig(value) {
+        const text = String(value || '').trim();
+        return !text || /YOUR_[A-Z_]+|PUT_YOUR/i.test(text);
+      }
+
+      function initialOf(name) {
+        const text = String(name || '').trim();
+        return text ? text.charAt(0).toUpperCase() : 'พ';
+      }
+
+      function formatOneDecimal(value) {
+        const num = Number(value);
+        return isFinite(num) && value !== null && value !== undefined && value !== '' ? num.toFixed(1) : '-';
+      }
+
+      function formatClock(timeText) {
+        const text = String(timeText || '');
+        return /^\d{2}:\d{2}/.test(text) ? text.slice(0, 5) : (text || '-');
+      }
+
+      function formatUpdatedAt(iso) {
+        const date = new Date(iso || '');
+        if (isNaN(date.getTime())) return '';
+        // เวลาไทยคงที่ UTC+07:00 ไม่มี Daylight Saving Time
+        const bkk = new Date(date.getTime() + 7 * 60 * 60 * 1000);
+        return 'อัปเดตล่าสุด ' + pad2(bkk.getUTCHours()) + ':' + pad2(bkk.getUTCMinutes()) + ' น.';
+      }
+
+      function isValidDateString(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
+        const parts = value.split('-');
+        const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+        return date.getUTCFullYear() === Number(parts[0]) &&
+          date.getUTCMonth() === Number(parts[1]) - 1 &&
+          date.getUTCDate() === Number(parts[2]);
+      }
+
+      function shiftDate(dateStr, delta) {
+        if (!isValidDateString(dateStr)) return '';
+        const parts = dateStr.split('-');
+        const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + delta));
+        return date.getUTCFullYear() + '-' + pad2(date.getUTCMonth() + 1) + '-' + pad2(date.getUTCDate());
+      }
+
+      function safePhotoUrl(url) {
+        const text = String(url || '').trim();
+        return /^https:\/\/[^\s"'<>]+$/i.test(text) ? text : '';
+      }
+
+      // ====== ข้อผิดพลาดของระบบหลังบ้าน ======
+      function AdminError(message, code, data) {
+        this.name = 'AdminError';
+        this.message = message;
+        this.code = code || 'APP_ERROR';
+        this.data = data || {};
+      }
+      AdminError.prototype = Object.create(Error.prototype);
+      AdminError.prototype.constructor = AdminError;
+
+      function isAuthErrorCode(code) {
+        return code === 'FORBIDDEN' || code === 'ADMIN_NOT_CONFIGURED' || code === 'ADMIN_AUTH_FAILED';
+      }
+
+      // ====== เรียก GAS Web App (POST text/plain เลี่ยง CORS preflight) ======
+      async function apiCall(action, extra) {
+        const payload = Object.assign({ action: action, idToken: state.idToken }, extra || {});
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () { controller.abort(); }, API_TIMEOUT_MS) : null;
+        let response;
+        try {
+          response = await fetch(String(GAS_API_URL).trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            signal: controller ? controller.signal : undefined
+          });
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+          if (err && (err.name === 'AbortError' || err.code === 20)) {
+            throw new AdminError('การเชื่อมต่อใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง', 'TIMEOUT');
+          }
+          throw new AdminError('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', 'NETWORK_ERROR');
+        }
+        if (timer) clearTimeout(timer);
+
+        let text = '';
+        try {
+          text = await response.text();
+        } catch (readErr) {
+          throw new AdminError('อ่านข้อมูลจากเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', 'NETWORK_ERROR');
+        }
+
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          data = null;
+        }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          throw new AdminError(
+            'เซิร์ฟเวอร์ตอบกลับในรูปแบบไม่ถูกต้อง กรุณาตรวจสอบว่า GAS_API_URL เป็น URL ของ Web app ที่ลงท้ายด้วย /exec และ Deploy เวอร์ชันล่าสุดแล้ว',
+            'BAD_RESPONSE'
+          );
+        }
+        if (data.ok !== true) {
+          throw new AdminError(
+            String(data.message || 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'),
+            String(data.code || 'SERVER_ERROR'),
+            data
+          );
+        }
+        return data;
+      }
+
+      // ====== Toast ======
+      function showToast(message, isError) {
+        clearTimeout(state.toastTimer);
+        el.toast.textContent = String(message || '');
+        el.toast.classList.remove('hidden');
+        el.toast.classList.toggle('error', Boolean(isError));
+        state.toastTimer = setTimeout(function () {
+          el.toast.classList.add('hidden');
+        }, isError ? 4200 : 3000);
+      }
+
+      // ====== คัดลอกข้อความ ======
+      function selectElementText(node) {
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        } catch (err) { /* ไม่ต้องทำอะไร */ }
+      }
+
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (err) { /* ลองวิธีสำรองต่อ */ }
+        }
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '0';
+          textarea.style.left = '-9999px';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // ====== การแสดงผลหน้าจอหลัก ======
+      function setScreen(name) {
+        el.loadingScreen.classList.toggle('hidden', name !== 'loading');
+        el.authScreen.classList.toggle('hidden', name !== 'auth');
+        el.deniedScreen.classList.toggle('hidden', name !== 'denied');
+        el.appShell.classList.toggle('hidden', name !== 'app');
+      }
+
+      function setLoadingText(text) {
+        el.loadingText.textContent = text;
+      }
+
+      function showAuth(title, message, kicker) {
+        stopAutoRefresh();
+        el.authKicker.textContent = kicker || 'ไม่สามารถดำเนินการต่อได้';
+        el.authTitle.textContent = title;
+        el.authMessage.textContent = message;
+        setScreen('auth');
+      }
+
+      function setDeniedSteps(steps) {
+        if (!steps || !steps.length) {
+          el.deniedSteps.innerHTML = '';
+          el.deniedSteps.classList.add('hidden');
+          return;
+        }
+        el.deniedSteps.innerHTML = steps.map(function (step) { return '<li>' + step + '</li>'; }).join('');
+        el.deniedSteps.classList.remove('hidden');
+      }
+
+      /**
+       * แสดงหน้าจอ "ไม่มีสิทธิ์ / ตั้งค่าไม่ครบ / ยืนยันตัวตนไม่สำเร็จ"
+       * พร้อมรหัสผู้ใช้ LINE ที่เซิร์ฟเวอร์ยืนยันแล้วเพื่อนำไปใส่ ADMIN_LINE_USER_IDS
+       */
+      function handleAuthFailure(err) {
+        stopAutoRefresh();
+        const code = err && err.code ? err.code : '';
+        const data = (err && err.data) || {};
+        // แสดง userId ที่เซิร์ฟเวอร์ยืนยันตัวตนกับ LINE แล้วเท่านั้น (ไม่มีใน ADMIN_AUTH_FAILED)
+        const rawUserId = (code === 'FORBIDDEN' || code === 'ADMIN_NOT_CONFIGURED') ? String(data.userId || '').trim() : '';
+        const userId = /^[A-Za-z0-9_-]{1,128}$/.test(rawUserId) ? rawUserId : '';
+
+        el.deniedCopyFeedback.textContent = '';
+        el.deniedCopyLabel.textContent = 'คัดลอกรหัสผู้ใช้ LINE';
+        el.deniedCopyBtn.disabled = false;
+        el.deniedUserIdWrap.classList.toggle('hidden', !userId);
+        el.deniedUserIdBox.textContent = userId;
+        el.deniedCopyBtn.classList.toggle('hidden', !userId);
+        el.deniedIcon.classList.toggle('warn', code !== 'ADMIN_AUTH_FAILED');
+        el.deniedIcon.classList.toggle('danger', code === 'ADMIN_AUTH_FAILED');
+
+        if (code === 'FORBIDDEN') {
+          el.deniedKicker.textContent = 'ไม่มีสิทธิ์เข้าถึง';
+          el.deniedTitle.textContent = 'บัญชี LINE นี้ยังไม่ใช่ผู้ดูแลระบบ';
+          el.deniedMessage.textContent = (err && err.message) || 'บัญชี LINE นี้ไม่มีสิทธิ์เข้าถึงระบบหลังบ้าน';
+          setDeniedSteps([
+            'คัดลอกรหัสผู้ใช้ LINE ของคุณจากกล่องด้านบน',
+            'เปิด Apps Script → <strong>Project Settings → Script Properties</strong> → แก้ไข <code>ADMIN_LINE_USER_IDS</code> โดยเพิ่มรหัสผู้ใช้ LINE นี้ (หลายคนคั่นด้วยจุลภาค)',
+            'กลับมากด <strong>ลองใหม่อีกครั้ง</strong> หากยังไม่เข้าสู่ระบบให้โหลดหน้าใหม่'
+          ]);
+          el.deniedRetryBtn.textContent = 'ลองใหม่อีกครั้ง';
+        } else if (code === 'ADMIN_NOT_CONFIGURED') {
+          const missing = Array.isArray(data.missing) ? data.missing : [];
+          const steps = [];
+          if (missing.indexOf('LINE_LOGIN_CHANNEL_ID') !== -1) {
+            steps.push('เพิ่ม Script Property ชื่อ <code>LINE_LOGIN_CHANNEL_ID</code> = ตัวเลข <strong>Channel ID</strong> ของ LINE Login channel ที่ใช้สร้าง LIFF app (ไม่ใช่ LIFF ID) ดูได้ที่ LINE Developers Console → Basic settings');
+          }
+          if (missing.indexOf('ADMIN_LINE_USER_IDS') !== -1) {
+            steps.push(userId
+              ? 'คัดลอกรหัสผู้ใช้ LINE ของคุณจากกล่องด้านบน'
+              : 'เปิดหน้านี้ผ่าน LINE ด้วยบัญชีที่จะเป็นผู้ดูแลระบบ');
+            steps.push('เพิ่ม Script Property ชื่อ <code>ADMIN_LINE_USER_IDS</code> = รหัสผู้ใช้ LINE ของผู้ดูแลระบบ (หลายคนคั่นด้วยจุลภาค)');
+          }
+          steps.push('กลับมากด <strong>ลองใหม่อีกครั้ง</strong> (หากเพิ่งแก้ไขโค้ด ให้ Deploy Web app เวอร์ชันใหม่ก่อน)');
+          el.deniedKicker.textContent = 'ยังตั้งค่าหลังบ้านไม่ครบ';
+          el.deniedTitle.textContent = 'ต้องตั้งค่า Script Properties ก่อนใช้งาน';
+          el.deniedMessage.textContent = (err && err.message) || 'ยังไม่ได้ตั้งค่าข้อมูลที่จำเป็นสำหรับระบบหลังบ้าน';
+          setDeniedSteps(steps);
+          el.deniedRetryBtn.textContent = 'ลองใหม่อีกครั้ง';
+        } else if (code === 'ADMIN_AUTH_FAILED') {
+          el.deniedKicker.textContent = 'ยืนยันตัวตนไม่สำเร็จ';
+          el.deniedTitle.textContent = 'ไม่สามารถยืนยันตัวตนผู้ดูแลกับ LINE ได้';
+          el.deniedMessage.textContent = (err && err.message) || 'การยืนยันตัวตนผู้ดูแลกับ LINE ไม่สำเร็จ';
+          setDeniedSteps([
+            'ตรวจสอบว่า Script Property <code>LINE_LOGIN_CHANNEL_ID</code> ตรงกับ <strong>Channel ID</strong> ของ LINE Login channel ที่สร้าง LIFF app หน้า admin.html',
+            'ตรวจสอบอินเทอร์เน็ตของเซิร์ฟเวอร์ Apps Script แล้วกด <strong>โหลดหน้าใหม่</strong>'
+          ]);
+          el.deniedRetryBtn.textContent = 'โหลดหน้าใหม่';
+        } else {
+          showAuth('ยืนยันตัวตนไม่สำเร็จ', (err && err.message) || 'ไม่สามารถตรวจสอบสิทธิ์ผู้ดูแลระบบได้', 'ไม่มีสิทธิ์เข้าถึง');
+          return;
+        }
+        setScreen('denied');
+      }
+
+      function renderAdminChip() {
+        const name = String(state.profileName || '').trim() || 'ผู้ดูแลระบบ';
+        el.adminName.textContent = name;
+        el.adminAvatar.textContent = initialOf(name);
+      }
+
+      // ====== เริ่มต้นแอป: LINE LIFF -> ID token -> โหลด Dashboard ======
+      async function boot() {
+        setScreen('loading');
+        setLoadingText('กำลังเชื่อมต่อ LINE...');
+
+        if (isPlaceholderConfig(ADMIN_LIFF_ID)) {
+          showAuth(
+            'ยังไม่ได้ตั้งค่า ADMIN_LIFF_ID',
+            'กรุณาเปิดไฟล์ admin.html แล้วใส่ค่า LIFF ID ของ LIFF app สำหรับหน้าหลังบ้านในตัวแปร ADMIN_LIFF_ID ด้านบนสุดของสคริปต์ (สร้าง LIFF app แยกจากหน้า index.html โดยชี้ Endpoint URL มาที่ admin.html)',
+            'ตั้งค่าไม่ครบ'
+          );
+          return;
+        }
+        if (isPlaceholderConfig(GAS_API_URL)) {
+          showAuth(
+            'ยังไม่ได้ตั้งค่า GAS_API_URL',
+            'กรุณาเปิดไฟล์ admin.html แล้วใส่ URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec) ในตัวแปร GAS_API_URL ด้านบนสุดของสคริปต์',
+            'ตั้งค่าไม่ครบ'
+          );
+          return;
+        }
+        if (/\/dev(\?|$)/i.test(String(GAS_API_URL).trim())) {
+          showAuth(
+            'URL ของ GAS ไม่ถูกต้อง',
+            'กรุณาใช้ URL ของ Web app ที่ลงท้ายด้วย /exec (ไม่ใช่ /dev) เพราะ URL แบบ /dev ใช้ได้เฉพาะเจ้าของสคริปต์ที่ล็อกอินอยู่',
+            'ตั้งค่าไม่ครบ'
+          );
+          return;
+        }
+        if (typeof liff === 'undefined') {
+          showAuth('โหลด LINE LIFF ไม่สำเร็จ', 'ไม่สามารถโหลดไลบรารี LINE LIFF ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', 'เชื่อมต่อไม่สำเร็จ');
+          return;
+        }
+
+        try {
+          await liff.init({ liffId: String(ADMIN_LIFF_ID).trim() });
+        } catch (err) {
+          console.error('liff.init failed', err);
+          showAuth(
+            'เชื่อมต่อ LINE ไม่สำเร็จ',
+            'ไม่สามารถเริ่มต้น LINE LIFF สำหรับหน้าหลังบ้านได้ กรุณาตรวจสอบอินเทอร์เน็ต และตรวจสอบว่า ADMIN_LIFF_ID กับ Endpoint URL ของหน้า admin.html ตรงกับที่ตั้งค่าใน LINE Developers Console',
+            'เชื่อมต่อไม่สำเร็จ'
+          );
+          return;
+        }
+
+        let loggedIn = false;
+        try {
+          loggedIn = Boolean(liff.isLoggedIn && liff.isLoggedIn());
+        } catch (err) {
+          loggedIn = false;
+        }
+        if (!loggedIn) {
+          setLoadingText('กำลังพาไปเข้าสู่ระบบ LINE...');
+          try {
+            liff.login();
+          } catch (loginErr) {
+            console.error('liff.login failed', loginErr);
+            showAuth('เข้าสู่ระบบ LINE ไม่สำเร็จ', 'ไม่สามารถพาไปหน้าลงชื่อเข้าใช้ LINE ได้ กรุณาเปิดหน้านี้ผ่านแอป LINE หรือลองใหม่อีกครั้ง', 'เชื่อมต่อไม่สำเร็จ');
+          }
+          return;
+        }
+
+        setLoadingText('กำลังตรวจสอบสิทธิ์ผู้ดูแล...');
+        let token = '';
+        try {
+          token = liff.getIDToken ? liff.getIDToken() : '';
+        } catch (err) {
+          token = '';
+        }
+        token = String(token || '').trim();
+        if (!token) {
+          showAuth(
+            'ไม่พบข้อมูลยืนยันตัวตน (ID token)',
+            'ไม่สามารถขอ ID token จาก LINE ได้ กรุณาตรวจสอบว่า LIFF app ของหน้า admin.html เปิด Scope "openid" และ "profile" ไว้ แล้วลองโหลดหน้าใหม่อีกครั้ง',
+            'ยืนยันตัวตนไม่สำเร็จ'
+          );
+          return;
+        }
+        state.idToken = token;
+
+        // ชื่อผู้ดูแลสำหรับแสดงบนหัวหน้า (ไม่บังคับ — หากอ่านไม่ได้จะใช้คำว่า "ผู้ดูแลระบบ")
+        try {
+          let decoded = null;
+          if (typeof liff.getDecodedIDToken === 'function') decoded = liff.getDecodedIDToken();
+          if (decoded && decoded.name) {
+            state.profileName = String(decoded.name);
+          } else if (typeof liff.getProfile === 'function') {
+            const profile = await liff.getProfile();
+            state.profileName = profile && profile.displayName ? String(profile.displayName) : '';
+          }
+        } catch (profileErr) {
+          console.warn('read LINE profile failed', profileErr);
+        }
+        renderAdminChip();
+
+        await loadDashboard('', { initial: true });
+      }
+
+      // ====== โหลดข้อมูล Dashboard ======
+      function updateRefreshUi() {
+        el.refreshBtn.disabled = state.loading;
+        el.refreshBtn.classList.toggle('is-loading', state.loading);
+      }
+
+      function stopAutoRefresh() {
+        if (state.autoTimer) {
+          clearInterval(state.autoTimer);
+          state.autoTimer = null;
+        }
+      }
+
+      function startAutoRefresh() {
+        stopAutoRefresh();
+        state.autoTimer = setInterval(function () {
+          if (document.visibilityState !== 'visible') return;
+          if (!state.data || !state.data.isToday) return;
+          if (state.loading || state.submitting || state.testSubmitting || state.modal) return;
+          if (state.activeTab === 'employees' && document.activeElement === el.empSearch) return;
+          loadDashboard(state.selectedDate, { silent: true });
+        }, AUTO_REFRESH_MS);
+      }
+
+      function applyDateControls() {
+        const data = state.data;
+        if (!data) return;
+        el.dateInput.value = data.selectedDate;
+        el.dateInput.max = data.today;
+        el.prevDateBtn.disabled = false;
+        el.nextDateBtn.disabled = data.selectedDate >= data.today;
+        el.todayBtn.disabled = Boolean(data.isToday);
+        el.selectedDateLabel.textContent = data.dateLabelLong + (data.isToday ? ' (วันนี้)' : '');
+      }
+
+      async function loadDashboard(date, opts) {
+        opts = opts || {};
+        const seq = ++state.loadSeq;
+        state.loading = true;
+        updateRefreshUi();
+        if (opts.initial) {
+          setScreen('loading');
+          setLoadingText('กำลังโหลดข้อมูลหลังบ้าน...');
+        }
+        const extra = {};
+        if (date) extra.date = date;
+        let succeeded = false;
+        try {
+          const data = await apiCall('adminDashboard', extra);
+          if (seq !== state.loadSeq) return false;
+          applyDashboardData(data);
+          state.lastLoadedAt = Date.now();
+          succeeded = true;
+          if (opts.initial) {
+            setScreen('app');
+            startAutoRefresh();
+          }
+        } catch (err) {
+          if (seq !== state.loadSeq) return false;
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            handleAuthFailure(err);
+            return false;
+          }
+          const message = err && err.message ? err.message : 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          if (opts.initial) {
+            showAuth('โหลดข้อมูลหลังบ้านไม่สำเร็จ', message, 'เชื่อมต่อไม่สำเร็จ');
+          } else {
+            applyDateControls();
+            if (!opts.silent) showToast(message, true);
+          }
+        } finally {
+          if (seq === state.loadSeq) {
+            state.loading = false;
+            updateRefreshUi();
+            if (state.data) updateNotifyTestButton();
+          }
+        }
+        return succeeded;
+      }
+
+      function applyDashboardData(data) {
+        if (!data || typeof data !== 'object' || !data.stats || !Array.isArray(data.roster) ||
+            !Array.isArray(data.logs) || !Array.isArray(data.trend) || !Array.isArray(data.employees) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(String(data.selectedDate || ''))) {
+          throw new AdminError('ข้อมูลจากเซิร์ฟเวอร์ไม่ครบถ้วน กรุณาตรวจสอบว่าได้ Deploy Apps Script เวอร์ชันล่าสุดแล้ว', 'BAD_DATA');
+        }
+        state.data = data;
+        state.selectedDate = data.selectedDate;
+        state.today = data.today || data.selectedDate;
+        if (data.adminUserId) state.adminUserId = String(data.adminUserId);
+        applyDateControls();
+        el.updatedAtText.textContent = formatUpdatedAt(data.serverTime);
+        renderNotifyBanner();
+        renderTabsBadges();
+        renderOverview();
+        renderEmployees();
+        renderLogs();
+        renderNotify();
+      }
+
+      // ====== แท็บ ======
+      function setTabsUi() {
+        el.tabButtons.forEach(function (btn) {
+          const active = btn.getAttribute('data-tab') === state.activeTab;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.tabIndex = active ? 0 : -1;
+        });
+        Object.keys(el.tabPanels).forEach(function (name) {
+          el.tabPanels[name].classList.toggle('hidden', name !== state.activeTab);
+        });
+      }
+
+      function switchTab(tab) {
+        if (!el.tabPanels[tab] || state.activeTab === tab) return;
+        state.activeTab = tab;
+        setTabsUi();
+      }
+
+      function renderTabsBadges() {
+        const data = state.data;
+        if (!data) return;
+        el.tabEmpCount.textContent = String(data.employees.length);
+        el.tabEmpCount.classList.toggle('hidden', !data.employees.length);
+        el.tabLogCount.textContent = String(data.logsTotal);
+        el.tabLogCount.classList.toggle('hidden', !data.logsTotal);
+        const configured = Boolean(data.notification && data.notification.configured);
+        el.tabNotifyDot.classList.toggle('hidden', configured);
+      }
+
+      function renderNotifyBanner() {
+        const data = state.data;
+        const info = (data && data.notification) || {};
+        if (info.configured) {
+          el.notifyBanner.classList.add('hidden');
+          return;
+        }
+        const missing = Array.isArray(info.missing) ? info.missing : [];
+        const labels = missing.map(function (key) { return MISSING_PROP_LABELS[key] || key; });
+        el.notifyBannerText.textContent = (labels.length ? 'ขาด: ' + labels.join(', ') + ' — ' : '') +
+          'ตั้งค่าได้ที่ Apps Script → Project Settings → Script Properties';
+        el.notifyBanner.classList.remove('hidden');
+      }
+
+      // ====== แท็บภาพรวม ======
+      function renderOverview() {
+        const data = state.data;
+        if (!data) return;
+        const stats = data.stats || {};
+        const cards = [
+          { label: 'เข้างานแล้ว', value: stats.checkedInCount, unit: ' / ' + stats.activeEmployees + ' คน', sub: 'จากพนักงานที่ใช้งานทั้งหมด', icon: ICONS.userCheck, tone: 'tone-green' },
+          { label: 'กำลังทำงาน', value: stats.workingCount, sub: 'เข้างานแล้วยังไม่เช็คเอาท์', icon: ICONS.activity, tone: 'tone-teal' },
+          { label: 'ครบเข้า–ออก', value: stats.completedCount, sub: 'เข้างานและออกงานแล้ว', icon: ICONS.checkCircle, tone: 'tone-blue' },
+          { label: 'ยังไม่เข้างาน', value: stats.notCheckedInCount, sub: stats.checkoutOnlyCount ? 'รวมออกงานโดยไม่พบเข้างาน ' + stats.checkoutOnlyCount + ' คน' : 'ยังไม่มีรายการเข้างานในวันนี้', icon: ICONS.clock, tone: 'tone-amber' },
+          { label: 'พนักงานทั้งหมด', value: stats.totalEmployees, sub: 'ใช้งาน ' + stats.activeEmployees + ' · ระงับ ' + stats.inactiveEmployees + ' คน', icon: ICONS.users, tone: 'tone-violet' },
+          { label: 'รายการในวันนี้', value: stats.totalLogs, sub: 'เข้างาน ' + stats.totalCheckInEvents + ' · ออกงาน ' + stats.totalCheckOutEvents + ' รายการ', icon: ICONS.list, tone: 'tone-rose' }
+        ];
+        el.statsGrid.innerHTML = cards.map(function (card) {
+          const valueText = card.value === null || card.value === undefined ? '-' : String(card.value);
+          return '<article class="stat-card ' + card.tone + '">' +
+            '<div class="stat-top"><span class="stat-label">' + esc(card.label) + '</span><span class="stat-icon">' + card.icon + '</span></div>' +
+            '<div class="stat-value">' + esc(valueText) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</div>' +
+            '<div class="stat-sub">' + esc(card.sub) + '</div>' +
+          '</article>';
+        }).join('');
+        renderTrend(data);
+        renderRoster(data);
+      }
+
+      function renderTrend(data) {
+        const trend = data.trend || [];
+        if (!trend.length) {
+          el.trendChart.innerHTML = '<div class="empty-state" style="grid-column:1/-1">ไม่มีข้อมูลแนวโน้ม</div>';
+          return;
+        }
+        let max = 1;
+        trend.forEach(function (t) {
+          max = Math.max(max, Number(t.checkInCount) || 0, Number(t.checkOutCount) || 0);
+        });
+        el.trendChart.innerHTML = trend.map(function (t) {
+          const inCount = Number(t.checkInCount) || 0;
+          const outCount = Number(t.checkOutCount) || 0;
+          const inHeight = inCount > 0 ? Math.max(10, Math.round(inCount / max * 100)) : 0;
+          const outHeight = outCount > 0 ? Math.max(10, Math.round(outCount / max * 100)) : 0;
+          const isFuture = String(t.date) > String(data.today);
+          const selected = Boolean(t.isSelected) || t.date === data.selectedDate;
+          const title = t.label + ': เข้างาน ' + inCount + ' คน · ออกงาน ' + outCount + ' คน';
+          return '<button type="button" class="trend-col" data-date="' + esc(t.date) + '" aria-pressed="' + (selected ? 'true' : 'false') + '"' +
+            (isFuture ? ' disabled' : '') + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">' +
+            '<span class="trend-counts" aria-hidden="true"><span class="in">' + inCount + '</span><span class="out">' + outCount + '</span></span>' +
+            '<span class="trend-bars" aria-hidden="true">' +
+              '<span class="trend-bar in' + (inCount ? '' : ' zero') + '" style="height:' + (inCount ? inHeight + '%' : '3px') + '"></span>' +
+              '<span class="trend-bar out' + (outCount ? '' : ' zero') + '" style="height:' + (outCount ? outHeight + '%' : '3px') + '"></span>' +
+            '</span>' +
+            '<span class="trend-day" aria-hidden="true">' + esc(t.label) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      function rosterMatchesFilter(item, filter) {
+        if (filter === 'all') return true;
+        const isActiveKnown = Boolean(item.isKnown) && item.status === 'Active';
+        if (!isActiveKnown) return false;
+        if (filter === 'working') return item.state === 'working';
+        if (filter === 'done') return item.state === 'checked_out';
+        if (filter === 'not_arrived') return !item.checkIn;
+        return true;
+      }
+
+      function rosterChip(item) {
+        if (!item.isKnown) return { label: 'นอกทะเบียน', chipClass: 'chip-unknown' };
+        if (item.status !== 'Active') return { label: 'ระงับการใช้งาน', chipClass: 'chip-inactive' };
+        return ROSTER_STATE_META[item.state] || ROSTER_STATE_META.not_arrived;
+      }
+
+      function renderRosterRow(item) {
+        const meta = rosterChip(item);
+        const name = item.empName || (item.isKnown ? '-' : 'ไม่ทราบชื่อ');
+        const avatarClass = !item.isKnown ? ' is-unknown' : (item.status !== 'Active' ? ' is-inactive' : '');
+        const branchName = item.defaultBranchName || (item.lastLog && item.lastLog.branchName) || '';
+        const isActiveKnown = Boolean(item.isKnown) && item.status === 'Active';
+        const pills = [];
+        if (item.checkIn) {
+          pills.push('<span class="time-pill in">เข้างาน ' + esc(formatClock(item.checkIn.timeText)) + ' น.</span>');
+        } else if (isActiveKnown) {
+          pills.push('<span class="time-pill missing">ยังไม่เข้างาน</span>');
+        }
+        if (item.checkOut) {
+          pills.push('<span class="time-pill out">ออกงาน ' + esc(formatClock(item.checkOut.timeText)) + ' น.</span>');
+        } else if (item.checkIn) {
+          pills.push('<span class="time-pill missing">ยังไม่ออกงาน</span>');
+        }
+        return '<li class="roster-row">' +
+          '<div class="roster-avatar' + avatarClass + '" aria-hidden="true">' + esc(initialOf(name)) + '</div>' +
+          '<div class="roster-main">' +
+            '<div class="roster-top">' +
+              '<span class="roster-name">' + esc(name) + '</span>' +
+              (item.empId ? '<span class="roster-emp">' + esc(item.empId) + '</span>' : '') +
+              '<span class="roster-chip"><span class="chip ' + meta.chipClass + '">' + esc(meta.label) + '</span></span>' +
+            '</div>' +
+            '<div class="roster-meta">สาขา: ' + esc(branchName || 'ไม่ระบุ') + '</div>' +
+            (pills.length ? '<div class="roster-times">' + pills.join('') + '</div>' : '') +
+          '</div>' +
+        '</li>';
+      }
+
+      function renderRoster(data) {
+        const roster = data.roster || [];
+        el.rosterSub.textContent = data.dateLabelLong + (data.isToday ? ' · วันนี้' : '');
+        Array.prototype.forEach.call(el.rosterFilters.querySelectorAll('[data-rfilter]'), function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-rfilter') === state.rosterFilter ? 'true' : 'false');
+        });
+        const filtered = roster.filter(function (item) { return rosterMatchesFilter(item, state.rosterFilter); });
+        el.rosterCount.textContent = 'แสดง ' + filtered.length + ' จาก ' + roster.length + ' คน';
+        if (!filtered.length) {
+          el.rosterList.innerHTML = '';
+          el.rosterEmpty.innerHTML = (roster.length || (data.employees && data.employees.length))
+            ? '<strong>ไม่พบพนักงานตามตัวกรองที่เลือก</strong>ลองเลือกตัวกรองอื่น หรือเพิ่มพนักงานในแท็บ "พนักงาน"'
+            : '<strong>ยังไม่มีข้อมูลพนักงาน</strong>เพิ่มพนักงานในแท็บ "พนักงาน" เพื่อเริ่มใช้งาน';
+          el.rosterEmpty.classList.remove('hidden');
+        } else {
+          el.rosterEmpty.classList.add('hidden');
+          el.rosterList.innerHTML = filtered.map(renderRosterRow).join('');
+        }
+
+        const notes = [];
+        if (data.stats && data.stats.unknownLogEmployeeCount > 0) {
+          notes.push('มีรายการของรหัสพนักงานที่ไม่อยู่ในทะเบียนปัจจุบัน ' + data.stats.unknownLogEmployeeCount + ' รายการ (แสดงไว้เพื่อการตรวจสอบ)');
+        }
+        if (data.stats && data.stats.inactiveEmployees > 0) {
+          notes.push('พนักงานที่ถูกระงับการใช้งาน (Inactive) ไม่ถูกนับในสถิติการเข้างาน');
+        }
+        if (notes.length) {
+          el.rosterNote.textContent = notes.join(' · ');
+          el.rosterNote.classList.remove('hidden');
+        } else {
+          el.rosterNote.textContent = '';
+          el.rosterNote.classList.add('hidden');
+        }
+      }
+
+      // ====== แท็บบันทึกเวลา ======
+      function renderLogs() {
+        const data = state.data;
+        if (!data) return;
+        const logs = data.logs || [];
+        const stats = data.stats || {};
+        el.logSummary.textContent = data.dateLabel + ' · เข้างาน ' + (stats.totalCheckInEvents || 0) + ' รายการ · ออกงาน ' + (stats.totalCheckOutEvents || 0) + ' รายการ';
+        if (!logs.length) {
+          el.logList.innerHTML = '';
+          el.logEmpty.innerHTML = '<strong>ยังไม่มีบันทึกเวลาในวันนี้</strong>เมื่อพนักงานเช็คอินหรือเช็คเอาท์ รายการจะแสดงที่นี่';
+          el.logEmpty.classList.remove('hidden');
+          el.logNote.classList.add('hidden');
+          return;
+        }
+        el.logEmpty.classList.add('hidden');
+        el.logList.innerHTML = logs.map(function (log) {
+          const meta = TYPE_META[log.type] || { label: log.typeLabel || log.type || '-', chipClass: 'chip-notyet' };
+          const photo = safePhotoUrl(log.photoUrl);
+          const photoHtml = photo
+            ? '<a class="log-photo" href="' + esc(photo) + '" target="_blank" rel="noopener noreferrer">' + ICONS.image + 'ดูรูปถ่าย</a>'
+            : '<span class="log-photo disabled">' + ICONS.image + 'ไม่มีรูป</span>';
+          const facts = [];
+          if (log.distanceMeters !== null && log.distanceMeters !== undefined) {
+            facts.push('<span class="fact-tag">ห่างจากสาขา ' + esc(formatOneDecimal(log.distanceMeters)) + ' ม.</span>');
+          }
+          if (log.accuracyMeters !== null && log.accuracyMeters !== undefined) {
+            facts.push('<span class="fact-tag">GPS แม่นยำ ±' + esc(formatOneDecimal(log.accuracyMeters)) + ' ม.</span>');
+          }
+          return '<article class="log-item">' +
+            '<div class="log-time-wrap">' +
+              '<span class="log-time">' + esc(formatClock(log.timeText)) + '</span>' +
+              '<span class="chip ' + meta.chipClass + '">' + esc(log.typeLabel || meta.label) + '</span>' +
+            '</div>' +
+            '<div class="log-main">' +
+              '<div class="log-name">' + esc(log.empName || '-') + (log.empId ? ' <span class="roster-emp">' + esc(log.empId) + '</span>' : '') + '</div>' +
+              '<div class="log-meta">สาขา ' + esc(log.branchName || '-') + ' · ' + esc(log.timestampText || '') + '</div>' +
+              (facts.length ? '<div class="log-facts">' + facts.join('') + '</div>' : '') +
+            '</div>' +
+            '<div class="log-side">' + photoHtml + '</div>' +
+          '</article>';
+        }).join('');
+        if (data.logsTruncated) {
+          el.logNote.textContent = 'แสดงรายการล่าสุด ' + logs.length + ' รายการ จากทั้งหมด ' + data.logsTotal + ' รายการ (สถิติคำนวณจากทุกรายการ)';
+          el.logNote.classList.remove('hidden');
+        } else {
+          el.logNote.textContent = '';
+          el.logNote.classList.add('hidden');
+        }
+      }
+
+      // ====== แท็บแจ้งเตือน ======
+      function notificationTypeLabels(types) {
+        return (types || []).map(function (type) {
+          return TYPE_META[type] ? TYPE_META[type].label : String(type);
+        }).join(', ');
+      }
+
+      function updateNotifyTestButton() {
+        const data = state.data;
+        const info = (data && data.notification) || {};
+        const configured = Boolean(info.configured);
+        const busy = state.testSubmitting;
+        el.notifyTestBtn.disabled = !configured || busy || state.loading;
+        if (busy) {
+          el.notifyTestBtn.innerHTML = '<span class="spinner spinner-sm spinner-light" aria-hidden="true"></span><span>กำลังส่งข้อความทดสอบ...</span>';
+        } else {
+          el.notifyTestBtn.innerHTML = iconSvg('<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>') + '<span>ส่งข้อความทดสอบ</span>';
+        }
+      }
+
+      function renderTestResult() {
+        const result = state.testResult;
+        if (!result) {
+          el.notifyTestResult.innerHTML = '';
+          el.notifyTestResult.classList.add('hidden');
+          return;
+        }
+        let html = result.ok
+          ? '<div class="alert alert-info"><strong>' + esc(result.message || 'ส่งข้อความทดสอบสำเร็จ') + '</strong></div>'
+          : '<div class="alert alert-error"><strong>' + esc(result.message || 'ส่งข้อความทดสอบไม่สำเร็จ') + '</strong></div>';
+        const list = Array.isArray(result.results) ? result.results : [];
+        if (list.length) {
+          html += '<ul class="result-list">' + list.map(function (item) {
+            const ok = Boolean(item.ok);
+            const detail = ok ? '' : '<br><span>' + esc(item.error || ('HTTP ' + (item.status || '-'))) + '</span>';
+            return '<li class="result-item ' + (ok ? 'ok' : 'fail') + '">' + (ok ? ICONS.check : ICONS.x) +
+              '<div><strong>' + (ok ? 'ส่งสำเร็จ' : 'ส่งไม่สำเร็จ') + '</strong> · ปลายทาง <code class="inline-code">' + esc(item.target || '-') + '</code>' + detail + '</div>' +
+            '</li>';
+          }).join('') + '</ul>';
+        }
+        if (result.ok && list.length) {
+          html += '<p class="field-hint" style="margin-top:8px">หากผู้รับไม่ได้รับข้อความ กรุณาตรวจสอบว่าได้เพิ่มเพื่อน LINE OA แล้ว และผู้รับอยู่ใน Provider เดียวกับ Messaging API channel</p>';
+        }
+        el.notifyTestResult.innerHTML = html;
+        el.notifyTestResult.classList.remove('hidden');
+      }
+
+      function renderNotify() {
+        const data = state.data;
+        if (!data) return;
+        const info = data.notification || {};
+        const configured = Boolean(info.configured);
+        const missing = Array.isArray(info.missing) ? info.missing : [];
+        const missingLabels = missing.map(function (key) { return MISSING_PROP_LABELS[key] || key; });
+        const typeText = notificationTypeLabels(info.types) || 'เข้างาน';
+
+        el.notifyStatusCard.innerHTML =
+          '<div class="notify-status-head">' +
+            '<div class="notify-status-icon' + (configured ? '' : ' off') + '">' + ICONS.bell + '</div>' +
+            '<div style="min-width:0">' +
+              '<h2 id="notifyStatusTitle" class="card-title">' + (configured ? 'พร้อมส่งการแจ้งเตือน' : 'ยังตั้งค่าการแจ้งเตือนไม่ครบ') + '</h2>' +
+              '<p class="card-sub">' + (configured
+                ? 'ระบบจะส่งข้อความ LINE ถึงเจ้านาย/ผู้รับแจ้งเตือนอัตโนมัติเมื่อมีรายการที่กำหนด'
+                : 'ตั้งค่า Script Properties ใน Apps Script แล้วกดรีเฟรชข้อมูล') + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kv-list">' +
+            '<div class="kv-row"><span class="kv-key">สถานะ</span><span class="kv-val ' + (configured ? 'ok' : 'off') + '">' + (configured ? 'พร้อมใช้งาน' : 'ยังไม่พร้อม') + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Channel access token</span><span class="kv-val ' + (info.hasAccessToken ? 'ok' : 'off') + '">' + (info.hasAccessToken ? 'ตั้งค่าแล้ว' : 'ยังไม่ได้ตั้งค่า') + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">ผู้รับแจ้งเตือน</span><span class="kv-val ' + (info.recipientCount ? 'ok' : 'off') + '">' + (info.recipientCount ? esc(String(info.recipientCount)) + ' ปลายทาง' : 'ยังไม่ได้กำหนด') + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">แจ้งเตือนเมื่อ</span><span class="kv-val">' + esc(typeText) + '</span></div>' +
+          '</div>' +
+          (configured
+            ? '<div class="alert alert-info" style="margin-top:12px">เมื่อพนักงานบันทึกเวลา ระบบจะส่งข้อความ LINE แจ้งชื่อพนักงาน สาขา เวลา ระยะห่างจากสาขา และลิงก์รูปถ่ายไปยังผู้รับทุกปลายทาง</div>'
+            : '<div class="alert alert-warn" style="margin-top:12px"><strong>สิ่งที่ต้องตั้งค่า:</strong> ' + esc(missingLabels.join(', ') || 'Script Properties') + '<br>ไปที่ Apps Script → Project Settings → Script Properties เพิ่มค่าให้ครบ แล้วกดปุ่มรีเฟรชด้านบน</div>');
+
+        updateNotifyTestButton();
+        renderTestResult();
+      }
+
+      async function handleTestNotification() {
+        if (state.testSubmitting || !state.data) return;
+        const info = state.data.notification || {};
+        if (!info.configured) return;
+        state.testSubmitting = true;
+        state.testResult = null;
+        updateNotifyTestButton();
+        renderTestResult();
+        try {
+          const result = await apiCall('adminTestNotification', {});
+          state.testResult = {
+            ok: true,
+            message: result.message || 'ส่งข้อความทดสอบสำเร็จ',
+            results: Array.isArray(result.results) ? result.results : []
+          };
+        } catch (err) {
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            state.testSubmitting = false;
+            state.testResult = null;
+            handleAuthFailure(err);
+            return;
+          }
+          state.testResult = {
+            ok: false,
+            message: (err && err.message) || 'ส่งข้อความทดสอบไม่สำเร็จ',
+            results: err instanceof AdminError && Array.isArray(err.data.results) ? err.data.results : []
+          };
+        }
+        state.testSubmitting = false;
+        updateNotifyTestButton();
+        renderTestResult();
+      }
+
+      // ====== แท็บพนักงาน ======
+      function normalizeSearch(value) {
+        return String(value || '').trim().toLowerCase();
+      }
+
+      function findEmployee(lineUserId) {
+        const list = (state.data && state.data.employees) || [];
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].lineUserId === lineUserId) return list[i];
+        }
+        return null;
+      }
+
+      function getFilteredEmployees() {
+        const data = state.data;
+        const list = (data && data.employees) || [];
+        const query = normalizeSearch(state.empSearch);
+        const status = state.empStatusFilter;
+        return list.filter(function (emp) {
+          if (status === 'active' && emp.status !== 'Active') return false;
+          if (status === 'inactive' && emp.status === 'Active') return false;
+          if (!query) return true;
+          const haystack = [emp.empName, emp.empId, emp.lineUserId, emp.defaultBranch, emp.defaultBranchName]
+            .join(' ').toLowerCase();
+          return haystack.indexOf(query) !== -1;
+        });
+      }
+
+      function renderEmployeeCard(emp) {
+        const active = emp.status === 'Active';
+        const name = emp.empName || '-';
+        const branchName = emp.defaultBranchName || emp.defaultBranch || '-';
+        return '<article class="emp-card">' +
+          '<div class="emp-card-top">' +
+            '<div class="emp-avatar' + (active ? '' : ' is-inactive') + '" aria-hidden="true">' + esc(initialOf(name)) + '</div>' +
+            '<div class="emp-identity">' +
+              '<h3 class="emp-name">' + esc(name) + '</h3>' +
+              '<div class="emp-id-line"><span class="emp-mono">' + esc(emp.empId || '-') + '</span><span>· สาขา ' + esc(branchName) + '</span></div>' +
+            '</div>' +
+            '<span class="chip ' + (active ? 'chip-active' : 'chip-inactive') + '">' + (active ? 'ใช้งาน' : 'ระงับ') + '</span>' +
+          '</div>' +
+          '<div class="emp-line-row">' +
+            '<span class="emp-line-label">LINE ID</span>' +
+            '<span class="emp-line-id" title="' + esc(emp.lineUserId) + '">' + esc(emp.lineUserId) + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-action="copy-emp-line" data-line-user-id="' + esc(emp.lineUserId) + '" aria-label="คัดลอก LINE User ID ของ ' + esc(name) + '">' + ICONS.copy + 'คัดลอก</button>' +
+          '</div>' +
+          '<div class="emp-actions">' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-emp" data-line-user-id="' + esc(emp.lineUserId) + '">' + ICONS.edit + 'แก้ไข</button>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-emp" data-line-user-id="' + esc(emp.lineUserId) + '">' + ICONS.trash + 'ลบ</button>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderEmployees() {
+        const data = state.data;
+        if (!data) return;
+        const all = data.employees || [];
+        const filtered = getFilteredEmployees();
+        const activeCount = all.filter(function (e) { return e.status === 'Active'; }).length;
+        el.empSummary.textContent = 'พนักงานทั้งหมด ' + all.length + ' คน (ใช้งาน ' + activeCount + ' · ระงับ ' + (all.length - activeCount) + ')' +
+          (filtered.length !== all.length ? ' · แสดง ' + filtered.length + ' คนตามตัวกรอง' : '');
+        if (!filtered.length) {
+          el.empList.innerHTML = '';
+          el.empEmpty.innerHTML = all.length
+            ? '<strong>ไม่พบพนักงานที่ตรงกับการค้นหา</strong>ลองแก้คำค้นหรือเปลี่ยนตัวกรองสถานะ'
+            : '<strong>ยังไม่มีพนักงานในระบบ</strong>กด "เพิ่มพนักงาน" เพื่อลงทะเบียนพนักงานคนแรก';
+          el.empEmpty.classList.remove('hidden');
+          return;
+        }
+        el.empEmpty.classList.add('hidden');
+        el.empList.innerHTML = filtered.map(renderEmployeeCard).join('');
+      }
+
+      // ====== Modal เพิ่ม/แก้ไขพนักงาน ======
+      function populateBranchOptions(selectedId) {
+        const branches = (state.data && state.data.branches) || [];
+        el.fBranch.innerHTML = branches.map(function (branch) {
+          return '<option value="' + esc(branch.id) + '">' + esc(branch.name) + '</option>';
+        }).join('');
+        const hasSelected = selectedId && branches.some(function (branch) { return branch.id === selectedId; });
+        if (hasSelected) el.fBranch.value = selectedId;
+      }
+
+      function setEmpFormError(message) {
+        const has = Boolean(message);
+        el.empFormError.textContent = has ? message : '';
+        el.empFormError.classList.toggle('hidden', !has);
+      }
+
+      function clearFieldInvalid() {
+        [el.fLineUserId, el.fEmpId, el.fEmpName, el.fBranch, el.fStatus].forEach(function (input) {
+          input.removeAttribute('aria-invalid');
+        });
+      }
+
+      function markInvalid(input) {
+        try {
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+        } catch (err) { /* ไม่ต้องทำอะไร */ }
+      }
+
+      function restoreFocus() {
+        const node = state.lastFocus;
+        state.lastFocus = null;
+        if (node && typeof node.focus === 'function' && document.body.contains(node)) {
+          try { node.focus(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+        }
+      }
+
+      function openEmployeeModal(mode, emp) {
+        if (state.submitting || state.modal) return;
+        const isEdit = mode === 'edit' && Boolean(emp);
+        state.lastFocus = document.activeElement;
+        el.employeeModalTitle.textContent = isEdit ? 'แก้ไขข้อมูลพนักงาน' : 'เพิ่มพนักงาน';
+        el.empSaveLabel.textContent = isEdit ? 'บันทึกการแก้ไข' : 'บันทึกพนักงาน';
+        el.fMode.value = isEdit ? 'update' : 'create';
+        el.fLineUserId.value = isEdit ? emp.lineUserId : '';
+        el.fLineUserId.readOnly = isEdit;
+        el.copyLineUserIdBtn.classList.toggle('hidden', !isEdit);
+        el.lineUserIdHint.textContent = isEdit
+          ? 'LINE User ID ใช้ระบุตัวตนพนักงานและไม่สามารถแก้ไขได้ หากต้องการเปลี่ยนให้ลบพนักงานแล้วเพิ่มใหม่'
+          : 'รหัสผู้ใช้ LINE ของพนักงาน (ขึ้นต้นด้วย U) พนักงานสามารถคัดลอกจากหน้าแอปตอกบัตรได้เมื่อยังไม่พบข้อมูลในระบบ';
+        el.fEmpId.value = isEdit ? emp.empId : '';
+        el.fEmpName.value = isEdit ? emp.empName : '';
+        populateBranchOptions(isEdit ? emp.defaultBranch : '');
+        el.fStatus.value = isEdit && emp.status === 'Inactive' ? 'Inactive' : 'Active';
+        clearFieldInvalid();
+        setEmpFormError('');
+        state.modal = 'employee';
+        el.employeeModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        try {
+          if (isEdit) el.fEmpId.focus(); else el.fLineUserId.focus();
+        } catch (err) { /* ไม่ต้องทำอะไร */ }
+      }
+
+      function closeEmployeeModal(force) {
+        if (state.modal !== 'employee') return;
+        if (state.submitting && !force) return;
+        state.modal = null;
+        el.employeeModal.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        restoreFocus();
+      }
+
+      async function handleSaveEmployee(event) {
+        if (event) event.preventDefault();
+        if (state.submitting) return;
+        clearFieldInvalid();
+        setEmpFormError('');
+
+        const mode = el.fMode.value === 'update' ? 'update' : 'create';
+        const lineUserId = el.fLineUserId.value.trim();
+        const empId = el.fEmpId.value.trim();
+        const empName = el.fEmpName.value.trim();
+        const defaultBranch = el.fBranch.value;
+        const status = el.fStatus.value === 'Inactive' ? 'Inactive' : 'Active';
+
+        if (!lineUserId) {
+          setEmpFormError('กรุณาระบุ LINE User ID ของพนักงาน');
+          markInvalid(el.fLineUserId);
+          return;
+        }
+        if (!/^[A-Za-z0-9_-]{1,128}$/.test(lineUserId)) {
+          setEmpFormError('LINE User ID ไม่ถูกต้อง ต้องเป็นตัวอักษรหรือตัวเลขภาษาอังกฤษ (A-Z, a-z, 0-9) หรือเครื่องหมาย - _ เท่านั้น และไม่มีช่องว่าง');
+          markInvalid(el.fLineUserId);
+          return;
+        }
+        if (!empId) {
+          setEmpFormError('กรุณาระบุรหัสพนักงาน (EmpID)');
+          markInvalid(el.fEmpId);
+          return;
+        }
+        if (empId.length > 50 || /[\u0000-\u001F\u007F]/.test(empId) || /[\\/:*?"<>|]/.test(empId)) {
+          setEmpFormError('รหัสพนักงานไม่ถูกต้อง ความยาวต้องไม่เกิน 50 ตัวอักษร และห้ามมีอักขระ \\ / : * ? " < > |');
+          markInvalid(el.fEmpId);
+          return;
+        }
+        if (!empName) {
+          setEmpFormError('กรุณาระบุชื่อพนักงาน');
+          markInvalid(el.fEmpName);
+          return;
+        }
+        if (empName.length > 100 || /[\u0000-\u001F\u007F]/.test(empName)) {
+          setEmpFormError('ชื่อพนักงานไม่ถูกต้อง ความยาวต้องไม่เกิน 100 ตัวอักษร และห้ามขึ้นบรรทัดใหม่');
+          markInvalid(el.fEmpName);
+          return;
+        }
+        if (!defaultBranch) {
+          setEmpFormError('กรุณาเลือกสาขาเริ่มต้น');
+          markInvalid(el.fBranch);
+          return;
+        }
+        if (mode === 'create' && findEmployee(lineUserId)) {
+          setEmpFormError('มี LINE User ID นี้ในทะเบียนพนักงานแล้ว หากต้องการแก้ไขให้ปิดหน้าต่างนี้แล้วกด "แก้ไข" ที่การ์ดของพนักงาน');
+          markInvalid(el.fLineUserId);
+          return;
+        }
+        if (mode === 'update' && !findEmployee(lineUserId)) {
+          setEmpFormError('ไม่พบข้อมูลพนักงานที่ต้องการแก้ไข กรุณาปิดหน้าต่างนี้แล้วรีเฟรชข้อมูล');
+          return;
+        }
+
+        state.submitting = true;
+        el.empSaveBtn.disabled = true;
+        el.empCancelBtn.disabled = true;
+        el.empCloseBtn.disabled = true;
+        el.empSaveLabel.textContent = 'กำลังบันทึก...';
+
+        try {
+          const result = await apiCall('adminSaveEmployee', {
+            mode: mode,
+            lineUserId: lineUserId,
+            empId: empId,
+            empName: empName,
+            defaultBranch: defaultBranch,
+            status: status
+          });
+          state.submitting = false;
+          el.empSaveBtn.disabled = false;
+          el.empCancelBtn.disabled = false;
+          el.empCloseBtn.disabled = false;
+          closeEmployeeModal(true);
+          showToast(result.message || (mode === 'create' ? 'เพิ่มพนักงานสำเร็จ' : 'บันทึกการแก้ไขพนักงานสำเร็จ'));
+          await loadDashboard(state.selectedDate);
+        } catch (err) {
+          state.submitting = false;
+          el.empSaveBtn.disabled = false;
+          el.empCancelBtn.disabled = false;
+          el.empCloseBtn.disabled = false;
+          el.empSaveLabel.textContent = mode === 'update' ? 'บันทึกการแก้ไข' : 'บันทึกพนักงาน';
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            closeEmployeeModal(true);
+            handleAuthFailure(err);
+            return;
+          }
+          const message = (err && err.message) || 'บันทึกข้อมูลพนักงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          setEmpFormError(message);
+          if (err instanceof AdminError) {
+            if (err.code === 'EMPLOYEE_EXISTS' || (err.code === 'INVALID_EMPLOYEE_DATA' && message.indexOf('LINE User ID') !== -1)) {
+              markInvalid(el.fLineUserId);
+            } else if (err.code === 'EMP_ID_DUPLICATE' || (err.code === 'INVALID_EMPLOYEE_DATA' && message.indexOf('รหัสพนักงาน') !== -1)) {
+              markInvalid(el.fEmpId);
+            } else if (err.code === 'INVALID_EMPLOYEE_DATA' && message.indexOf('ชื่อพนักงาน') !== -1) {
+              markInvalid(el.fEmpName);
+            }
+          }
+        }
+      }
+
+      // ====== Modal ยืนยันการลบ ======
+      function openDeleteModal(emp) {
+        if (state.submitting || state.modal) return;
+        state.lastFocus = document.activeElement;
+        state.pendingDelete = emp;
+        const displayName = emp.empName || emp.empId || emp.lineUserId;
+        el.deleteModalText.textContent = 'ต้องการลบ "' + displayName + '" (รหัส ' + (emp.empId || '-') +
+          ') ออกจากทะเบียนพนักงานใช่หรือไม่? บันทึกเวลาเดิมยังคงอยู่ในแท็บ Logs แต่พนักงานคนนี้จะไม่สามารถเช็คอิน–เช็คเอาท์ได้อีก';
+        el.deleteError.textContent = '';
+        el.deleteError.classList.add('hidden');
+        el.deleteConfirmBtn.disabled = false;
+        el.deleteCancelBtn.disabled = false;
+        el.deleteCloseBtn.disabled = false;
+        el.deleteConfirmLabel.textContent = 'ลบพนักงาน';
+        state.modal = 'delete';
+        el.deleteModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        try { el.deleteCancelBtn.focus(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+      }
+
+      function closeDeleteModal(force) {
+        if (state.modal !== 'delete') return;
+        if (state.submitting && !force) return;
+        state.modal = null;
+        state.pendingDelete = null;
+        el.deleteModal.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        restoreFocus();
+      }
+
+      async function handleConfirmDelete() {
+        if (state.submitting || !state.pendingDelete) return;
+        const emp = state.pendingDelete;
+        state.submitting = true;
+        el.deleteConfirmBtn.disabled = true;
+        el.deleteCancelBtn.disabled = true;
+        el.deleteCloseBtn.disabled = true;
+        el.deleteConfirmLabel.textContent = 'กำลังลบ...';
+        el.deleteError.classList.add('hidden');
+        try {
+          const result = await apiCall('adminDeleteEmployee', { lineUserId: emp.lineUserId });
+          state.submitting = false;
+          closeDeleteModal(true);
+          showToast(result.message || 'ลบพนักงานแล้ว');
+          await loadDashboard(state.selectedDate);
+        } catch (err) {
+          state.submitting = false;
+          el.deleteConfirmBtn.disabled = false;
+          el.deleteCancelBtn.disabled = false;
+          el.deleteCloseBtn.disabled = false;
+          el.deleteConfirmLabel.textContent = 'ลบพนักงาน';
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            closeDeleteModal(true);
+            handleAuthFailure(err);
+            return;
+          }
+          if (err instanceof AdminError && err.code === 'EMPLOYEE_NOT_FOUND') {
+            closeDeleteModal(true);
+            showToast(err.message, true);
+            await loadDashboard(state.selectedDate);
+            return;
+          }
+          el.deleteError.textContent = (err && err.message) || 'ลบพนักงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          el.deleteError.classList.remove('hidden');
+        }
+      }
+
+      // ====== Event Listeners ======
+      el.authRetryBtn.addEventListener('click', function () {
+        window.location.reload();
+      });
+
+      el.deniedRetryBtn.addEventListener('click', function () {
+        window.location.reload();
+      });
+
+      el.deniedUserIdBox.addEventListener('click', function () {
+        selectElementText(el.deniedUserIdBox);
+      });
+
+      el.deniedCopyBtn.addEventListener('click', async function () {
+        clearTimeout(state.copyFeedbackTimer);
+        const text = el.deniedUserIdBox.textContent || '';
+        const ok = await copyToClipboard(text);
+        if (ok) {
+          el.deniedCopyLabel.textContent = 'คัดลอกแล้ว ✓';
+          el.deniedCopyFeedback.textContent = 'คัดลอกรหัสผู้ใช้ LINE แล้ว นำไปใส่ใน ADMIN_LINE_USER_IDS ได้เลย';
+        } else {
+          selectElementText(el.deniedUserIdBox);
+          el.deniedCopyFeedback.textContent = 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณากดค้างที่รหัสด้านบนแล้วเลือก "คัดลอก"';
+        }
+        state.copyFeedbackTimer = setTimeout(function () {
+          el.deniedCopyLabel.textContent = 'คัดลอกรหัสผู้ใช้ LINE';
+          el.deniedCopyFeedback.textContent = '';
+        }, 4000);
+      });
+
+      el.refreshBtn.addEventListener('click', async function () {
+        if (state.loading || !state.data) return;
+        const ok = await loadDashboard(state.selectedDate);
+        if (ok) showToast('อัปเดตข้อมูลล่าสุดแล้ว');
+      });
+
+      function goToDate(dateStr) {
+        if (!isValidDateString(dateStr)) {
+          applyDateControls();
+          return;
+        }
+        const today = state.today || dateStr;
+        if (dateStr > today) {
+          showToast('ไม่สามารถดูข้อมูลล่วงหน้าได้ เลือกได้ถึงวันนี้เท่านั้น', true);
+          applyDateControls();
+          return;
+        }
+        if (dateStr === state.selectedDate) {
+          applyDateControls();
+          return;
+        }
+        loadDashboard(dateStr);
+      }
+
+      el.prevDateBtn.addEventListener('click', function () {
+        if (!state.selectedDate) return;
+        const prev = shiftDate(state.selectedDate, -1);
+        if (prev) loadDashboard(prev);
+      });
+
+      el.nextDateBtn.addEventListener('click', function () {
+        if (!state.selectedDate) return;
+        const next = shiftDate(state.selectedDate, 1);
+        if (next && next <= (state.today || next)) loadDashboard(next);
+      });
+
+      el.todayBtn.addEventListener('click', function () {
+        if (!state.today) return;
+        if (state.data && state.data.isToday) return;
+        loadDashboard(state.today);
+      });
+
+      el.dateInput.addEventListener('change', function () {
+        goToDate(el.dateInput.value);
+      });
+
+      el.tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      el.notifyBannerBtn.addEventListener('click', function () {
+        switchTab('notify');
+      });
+
+      el.trendChart.addEventListener('click', function (event) {
+        const target = event.target && event.target.closest ? event.target.closest('button[data-date]') : null;
+        if (!target || target.disabled || !state.data) return;
+        const date = target.getAttribute('data-date');
+        if (date && date !== state.selectedDate) loadDashboard(date);
+      });
+
+      el.rosterFilters.addEventListener('click', function (event) {
+        const btn = event.target && event.target.closest ? event.target.closest('[data-rfilter]') : null;
+        if (!btn) return;
+        const value = btn.getAttribute('data-rfilter');
+        if (!value || value === state.rosterFilter) return;
+        state.rosterFilter = value;
+        if (state.data) renderRoster(state.data);
+      });
+
+      el.empAddBtn.addEventListener('click', function () {
+        openEmployeeModal('create', null);
+      });
+
+      el.empSearch.addEventListener('input', function () {
+        state.empSearch = el.empSearch.value;
+        if (state.data) renderEmployees();
+      });
+
+      el.empStatusFilter.addEventListener('change', function () {
+        state.empStatusFilter = el.empStatusFilter.value;
+        if (state.data) renderEmployees();
+      });
+
+      el.empList.addEventListener('click', async function (event) {
+        const btn = event.target && event.target.closest ? event.target.closest('button[data-action]') : null;
+        if (!btn || !state.data) return;
+        const action = btn.getAttribute('data-action');
+        const lineUserId = btn.getAttribute('data-line-user-id') || '';
+        if (action === 'copy-emp-line') {
+          const ok = await copyToClipboard(lineUserId);
+          showToast(ok ? 'คัดลอก LINE User ID แล้ว' : 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณาเลือกข้อความแล้วคัดลอกเอง', !ok);
+          return;
+        }
+        const emp = findEmployee(lineUserId);
+        if (!emp) {
+          showToast('ไม่พบข้อมูลพนักงานคนนี้ กรุณารีเฟรชข้อมูล', true);
+          return;
+        }
+        if (action === 'edit-emp') openEmployeeModal('edit', emp);
+        else if (action === 'delete-emp') openDeleteModal(emp);
+      });
+
+      el.employeeForm.addEventListener('submit', handleSaveEmployee);
+      el.empCancelBtn.addEventListener('click', function () { closeEmployeeModal(false); });
+      el.empCloseBtn.addEventListener('click', function () { closeEmployeeModal(false); });
+      el.empModalBackdrop.addEventListener('click', function () { closeEmployeeModal(false); });
+      el.copyLineUserIdBtn.addEventListener('click', async function () {
+        const ok = await copyToClipboard(el.fLineUserId.value.trim());
+        showToast(ok ? 'คัดลอก LINE User ID แล้ว' : 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณาคัดลอกด้วยตนเอง', !ok);
+      });
+      [el.fLineUserId, el.fEmpId, el.fEmpName].forEach(function (input) {
+        input.addEventListener('input', function () {
+          input.removeAttribute('aria-invalid');
+          setEmpFormError('');
+        });
+      });
+      [el.fBranch, el.fStatus].forEach(function (select) {
+        select.addEventListener('change', function () {
+          select.removeAttribute('aria-invalid');
+          setEmpFormError('');
+        });
+      });
+
+      el.deleteCancelBtn.addEventListener('click', function () { closeDeleteModal(false); });
+      el.deleteCloseBtn.addEventListener('click', function () { closeDeleteModal(false); });
+      el.deleteBackdrop.addEventListener('click', function () { closeDeleteModal(false); });
+      el.deleteConfirmBtn.addEventListener('click', handleConfirmDelete);
+
+      el.notifyTestBtn.addEventListener('click', handleTestNotification);
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || !state.modal || state.submitting) return;
+        if (state.modal === 'employee') closeEmployeeModal(false);
+        else if (state.modal === 'delete') closeDeleteModal(false);
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible' || !state.data) return;
+        if (state.loading || state.submitting || state.testSubmitting || state.modal) return;
+        if (!state.data.isToday) return;
+        if (Date.now() - state.lastLoadedAt < 30000) return;
+        loadDashboard(state.selectedDate, { silent: true });
+      });
+
+      window.addEventListener('offline', function () {
+        if (el.appShell.classList.contains('hidden')) return;
+        showToast('การเชื่อมต่ออินเทอร์เน็ตขาดหาย ข้อมูลอาจไม่เป็นปัจจุบัน', true);
+      });
+
+      window.addEventListener('online', function () {
+        if (el.appShell.classList.contains('hidden') || !state.data || !state.data.isToday) return;
+        if (state.loading || state.modal || state.submitting || state.testSubmitting) return;
+        loadDashboard(state.selectedDate, { silent: true });
+      });
+
+      // ====== เริ่มทำงาน ======
+      setTabsUi();
+      renderAdminChip();
+      boot();
+    })();
+  </script>
+</body>
+</html>
