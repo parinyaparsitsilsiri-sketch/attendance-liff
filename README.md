@@ -226,7 +226,7 @@ Timestamp	LINE_UserId	EmpID	EmpName	Type	BranchName	DistanceMeters	AccuracyMeter
 
 ### 4.7 ข้อควรระวังเรื่อง Google Sheets
 
-- ชื่อแท็บและหัวตารางต้องตรงทุกตัวอักษร ระบบตรวจสอบหัวตารางให้ผ่านฟังก์ชัน `authorizeApp()` ใน Apps Script
+- ชื่อแท็บและหัวตารางต้องตรงทุกตัวอักษร ระบบตรวจสอบหัวตารางทั้ง 5 แท็บให้ผ่านฟังก์ชัน `authorizeApp()` ใน Apps Script (แท็บ `Requests`/`Admins` ต้องมีอยู่ก่อน — สร้างด้วย `setupSpreadsheet()` หรือปล่อยให้ระบบสร้างอัตโนมัติเมื่อใช้งานครั้งแรก)
 - `Type` ในแท็บ `Logs` ที่ระบบบันทึกใหม่ใช้ค่า `CheckIn` (ตัวพิมพ์ใหญ่ตามนี้) ขณะที่หน้าจอแสดงเป็น "เข้างาน" (หากมีแถว `CheckOut` เดิมในชีต ระบบจะแสดงเป็น "ออกงาน (รายการเดิม)" และไม่นำมาคิดสถานะเข้างาน)
 - `Status` ต้องเป็น `Active` (ไม่สนตัวพิมพ์เล็ก/ใหญ่ แต่แนะนำให้ใช้ `Active` ตรงตัว)
 - `DefaultBranch` ต้องเป็น `BranchID` ที่มีอยู่จริงในแท็บ `Branches`
@@ -606,34 +606,44 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
 
 ### 10.3 `POST /exec` — `action: "requestAccess"` (พนักงานส่งคำขอลงทะเบียนเอง)
 
-เรียกจากหน้าจอ "ไม่พบข้อมูลพนักงาน" ใน `index.html` โดยไม่ต้องผ่านสิทธิ์ผู้ดูแล (ใช้ `userId` จากโปรไฟล์ LINE ของผู้ใช้เช่นเดียวกับการบันทึกเวลา และให้ผู้ดูแลตรวจสอบก่อนอนุมัติเสมอ)
+เรียกจากหน้าจอ "ไม่พบข้อมูลพนักงาน" ใน `index.html` โดยไม่ต้องผ่านสิทธิ์ผู้ดูแล แต่ **ต้องแนบ LINE ID token** (`liff.getIDToken()` — LIFF app ต้องเปิด Scope `openid`) เพื่อยืนยันว่า `userId` เป็นของบัญชีที่ส่งคำขอจริง ผู้ดูแลยังต้องตรวจสอบก่อนอนุมัติเสมอ
 
 **Request body**
 
 ```json
-{ "action": "requestAccess", "userId": "U1234567890abcdef...", "displayName": "สมศรี ใจดี" }
+{
+  "action": "requestAccess",
+  "userId": "U1234567890abcdef...",
+  "displayName": "สมศรี ใจดี",
+  "idToken": "<LINE ID token จาก liff.getIDToken()>"
+}
 ```
 
 | ฟิลด์ | จำเป็น | คำอธิบาย |
 |---|---|---|
 | `action` | ใช่ | ต้องเป็น `requestAccess` |
 | `userId` | ใช่ | รหัสผู้ใช้ LINE (`A-Z a-z 0-9 _ -` ยาวไม่เกิน 128) |
+| `idToken` | ใช่ | LINE ID token จาก `liff.getIDToken()` — Server ตรวจกับ LINE Verify API (`LINE_LOGIN_CHANNEL_ID`) และต้องมี `sub` ตรงกับ `userId` |
 | `displayName` | ไม่ | ชื่อที่แสดง (จาก `liff.getProfile().displayName`) ตัดอักขระควบคุม/ช่องว่างซ้ำ และจำกัด 100 ตัวอักษร |
 
+- ไม่มี/ตรวจ `idToken` ไม่ผ่าน → `REQUEST_AUTH_FAILED`; `sub` ใน token ไม่ตรงกับ `userId` → `UNAUTHORIZED`; ยังไม่ได้ตั้ง `LINE_LOGIN_CHANNEL_ID` → `REQUEST_AUTH_UNAVAILABLE`
 - ถ้า `userId` เป็นพนักงานในแท็บ `Employees` อยู่แล้ว → `ALREADY_REGISTERED` (ไม่สร้างคำขอ)
 - ส่งซ้ำขณะยังมีคำขอ `Pending` → `ok: true`, `code: "ALREADY_REQUESTED"` (อัปเดตชื่อ/เวลาเดิม ไม่เพิ่มแถวซ้ำ)
 - สำเร็จ → `ok: true`, `code: "SUCCESS"`, `message: "ส่งคำขอลงทะเบียนแล้ว กรุณารอผู้ดูแลระบบตรวจสอบและอนุมัติ"` และเพิ่ม/อัปเดตแถวในแท็บ `Requests` (สร้างแท็บอัตโนมัติหากยังไม่มี)
-- รหัสข้อผิดพลาดเพิ่มเติม: `UNAUTHORIZED` (ไม่มี `userId`), `INVALID_REQUEST` (รูปแบบ `userId` ผิด), `ALREADY_REGISTERED`, `LOCK_TIMEOUT`, `CONFIG_ERROR`, `INTERNAL_ERROR`
+- รหัสข้อผิดพลาดเพิ่มเติม: `INVALID_REQUEST` (รูปแบบ `userId` ผิด), `REQUEST_AUTH_FAILED`, `REQUEST_AUTH_UNAVAILABLE`, `ALREADY_REGISTERED`, `LOCK_TIMEOUT`, `CONFIG_ERROR`, `INTERNAL_ERROR`
 
 **รหัสข้อผิดพลาดทั้งหมด** (ของ `GET action=init` และ `POST` บันทึกเวลา/ส่งคำขอ)
 
 | `code` | ความหมาย | ฟิลด์เพิ่มเติม |
 |---|---|---|
 | `CONFIG_ERROR` | แท็บ/สเปรดชีต/โฟลเดอร์ Drive ตั้งค่าไม่ครบหรือเข้าถึงไม่ได้ (ฝั่ง `doGet`/`doPost`) | — |
-| `INVALID_ACTION` | `doGet` ไม่ได้ส่ง `action=init` | — |
-| `INVALID_REQUEST` | `doPost` ไม่มี body | — |
+| `INVALID_ACTION` | `doGet` ไม่ได้ส่ง `action=init` หรือ `action` ไม่รู้จัก | — |
+| `INVALID_REQUEST` | `doPost` ไม่มี body หรือรูปแบบ `userId` ของ `requestAccess` ผิด | — |
 | `INVALID_JSON` | body ไม่ใช่ JSON object | — |
-| `UNAUTHORIZED` | ไม่พบ `userId` ในแท็บ `Employees` | — |
+| `UNAUTHORIZED` | ไม่พบ `userId` ในแท็บ `Employees` (หรือ `requestAccess` ไม่มี `userId` / `sub` ใน token ไม่ตรงกับ `userId`) | — |
+| `REQUEST_AUTH_FAILED` | `requestAccess` ไม่มี ID token หรือตรวจ ID token กับ LINE ไม่สำเร็จ | — |
+| `REQUEST_AUTH_UNAVAILABLE` | `requestAccess` เรียกใช้แต่ยังไม่ได้ตั้ง `LINE_LOGIN_CHANNEL_ID` | — |
+| `ALREADY_REGISTERED` | `requestAccess` แต่ `userId` เป็นพนักงานในแท็บ `Employees` อยู่แล้ว | — |
 | `INACTIVE` | พนักงานถูกระงับ (`Status` ไม่ใช่ `Active`) | — |
 | `EMPLOYEE_CONFIG_ERROR` | พนักงานไม่มี `EmpID` | — |
 | `INVALID_TYPE` | `type` ไม่ใช่ `CheckIn` | — |
@@ -688,7 +698,8 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
 - ระบบนี้ **ไม่ได้ตรวจสอบความถูกต้องของ `userId` ฝั่ง Server กับ LINE** สำหรับคำขอบันทึกเวลา: Frontend ส่ง `userId` ที่ได้จาก `liff.getProfile()` มาในคำขอ และ GAS Web app เปิดเป็น `Anyone` ตามข้อกำหนดของสถาปัตยกรรมนี้
 - ผู้ที่ทราบ URL ของ GAS และทราบ `LINE_UserId` ของพนักงานคนอื่น สามารถส่งคำขอปลอมเพื่อบันทึกเวลาในนามคนนั้นได้ (ยังต้องผ่านเงื่อนไขสาขา/ระยะทาง/รูป JPEG/กันซ้ำทุกข้อ)
 - **ส่วนระบบหลังบ้าน (`admin*`) ปลอดภัยกว่า:** ทุกคำขอต้องแนบ **LINE ID token** (`liff.getIDToken()`) ซึ่ง Server ตรวจกับ LINE Verify API ด้วย `LINE_LOGIN_CHANNEL_ID` แล้วจึงตรวจว่า `userId` อยู่ใน `ADMIN_LINE_USER_IDS` หรือแท็บ `Admins` — ไม่เชื่อ `userId` ที่ Client ส่งมาเอง
-- **คำขอลงทะเบียน (`requestAccess`) และการบันทึกเวลา:** ใช้ `userId` ที่ Client ส่งมา (จาก `liff.getProfile()`) เช่นเดียวกัน — คำขอลงทะเบียนไม่ทำให้ได้สิทธิ์ใช้งานทันที ต้องผ่านการอนุมัติจากผู้ดูแลก่อนเสมอ
+- **การบันทึกเวลา:** ใช้ `userId` ที่ Client ส่งมา (จาก `liff.getProfile()`) เช่นเดียวกับรูปแบบเดิม และให้ผู้ดูแลตรวจสอบรูป/เวลา/ตำแหน่งย้อนหลังได้
+- **คำขอลงทะเบียน (`requestAccess`):** ตรวจ LINE ID token (`liff.getIDToken()` → LINE Verify API) และบังคับว่า `sub` ของ token ตรงกับ `userId` ที่ส่งมา — ป้องกันการยิงคำขอด้วย `userId` ปลอม/สุ่ม และคำขอลงทะเบียนไม่ทำให้ได้สิทธิ์ใช้งานทันที ต้องผ่านการอนุมัติจากผู้ดูแลก่อนเสมอ
 - **ข้อจำกัดของ ID token:** อายุของ ID token สั้น (ประมาณ 1 ชั่วโมง) หน้า `admin.html` จึงต้องมี LIFF app เปิด Scope `openid` และถ้า token หมดอายุก่อนให้รีเฟรชหน้าใหม่; Token ถูกส่งผ่าน HTTPS ไปยัง GAS เท่านั้น ไม่ได้เก็บลง localStorage หรือแสดงในหน้าเว็บ
 - **การปกปิดข้อมูล:** ผลการทดสอบแจ้งเตือนและ error จะส่ง `userId`/`groupId` ของผู้รับกลับมาแบบปิดบางส่วน (`Ub…7890`) เท่านั้น ไม่ส่ง Channel access token หรือรายการ `BOSS_NOTIFY_IDS` เต็มกลับไป; กรณี `FORBIDDEN`/`ADMIN_NOT_CONFIGURED` จะส่ง `userId` ที่ LINE ยืนยันแล้วกลับไปเพื่อให้ผู้ดูแลนำไปตั้งค่าได้ แต่กรณี `ADMIN_AUTH_FAILED` จะไม่ส่ง `userId` ใด ๆ
 - ควรจำกัดผู้ที่เข้าถึง URL `/exec` และไม่เผยแพร่ลิงก์ LIFF ของหลังบ้านให้บุคคลทั่วไป; หากต้องการความปลอดภัยกับฝั่งพนักงานสูงขึ้น ต้องเพิ่มการตรวจ LINE ID token ในเส้นทางบันทึกเวลาด้วย (นอกเหนือจากโค้ดชุดนี้)
@@ -836,7 +847,7 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
 | ฟังก์ชัน | หน้าที่ |
 |---|---|
 | `setupSpreadsheet()` | สร้างแท็บ `Branches`/`Employees`/`Logs`/`Requests`/`Admins` ที่ขาดพร้อมหัวคอลัมน์ หรือเติมหัวคอลัมน์ในแท็บว่าง และตรวจโฟลเดอร์ Drive; ถ้าหัวคอลัมน์ไม่ตรงจะแจ้งปัญหาโดยไม่ลบข้อมูล |
-| `authorizeApp()` | ตรวจสิทธิ์และตรวจว่าแท็บ/คอลัมน์/โฟลเดอร์ Drive ครบ |
+| `authorizeApp()` | ตรวจสิทธิ์และตรวจว่าแท็บ/คอลัมน์ทั้ง 5 แท็บ (`Branches`, `Employees`, `Logs`, `Requests`, `Admins`) และโฟลเดอร์ Drive ครบ |
 | `checkAdminConfig()` | แสดงสถานะ Script Properties ทั้ง 5 ตัวใน Execution log (ตั้งค่าแล้ว/ยังไม่ได้ตั้งค่า + จำนวนผู้ดูแล/ผู้รับ + ประเภทที่แจ้งเตือน) โดยไม่แสดงค่าลับ |
 | `sendTestBossNotification()` | ส่งข้อความทดสอบไปยัง `BOSS_NOTIFY_IDS` ทุกปลายทางและคืนข้อความสรุป (ใช้ยืนยันว่าตั้งค่าถูกต้อง) |
 
@@ -945,7 +956,7 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
 - `employees`: พนักงานทุกคนในแท็บ `Employees` เรียงตามลำดับในชีต (ข้ามแถวว่างทั้งหมดและแถวที่ไม่มี `LINE_UserId`)
 - `roster`: รายชื่อสำหรับมุมมองสถานะรายวัน ประกอบด้วยพนักงานทุกคน (รวม Inactive) + รายการของ `EmpID` ที่ไม่อยู่ในทะเบียนปัจจุบัน (`isKnown: false`, `status: "Inactive"`) เรียงลำดับ: เข้างานแล้ว → ยังไม่เข้างาน → ระงับ → นอกทะเบียน
   - `state`: `working` (มีรายการ CheckIn เข้างานแล้ว) / `not_arrived` (ยังไม่มีรายการ CheckIn)
-  - `checkIn` = รายการ CheckIn แรกของวัน, `lastLog` = รายการล่าสุดของพนักงานคนนั้น (ใช้อ้างอิงเท่านั้น ไม่มีฟิลด์ `checkOut` แล้ว)
+  - `checkIn` = รายการ CheckIn แรกของวัน, `lastLog` = รายการล่าสุดของพนักงานคนนั้น (ใช้อ้างอิงเท่านั้น), `checkOut` = `null` (คงไว้เพื่อความเข้ากันได้กับหน้าเว็บเวอร์ชันเก่า — ระบบไม่มีเช็คเอาท์แล้ว)
   - การจับคู่รายการกับพนักงานใช้ `EmpID` (ตัวพิมพ์ตรงกัน)
 - `stats`:
   - นับจากพนักงาน `Active` ในทะเบียน: `activeEmployees`, `checkedInCount` (มี CheckIn), `notCheckedInCount` (ไม่มี CheckIn)
@@ -953,7 +964,8 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
   - `totalCheckInEvents` = จำนวน **รายการ** CheckIn (นับซ้ำได้ถ้ามีหลายรายการ), `totalLogs` = จำนวนรายการทั้งหมดในวันนั้น (ก่อนตัด 300; อาจรวมแถว `CheckOut` เดิมที่เคยมีในชีตเพื่อการตรวจสอบ)
   - **พนักงาน Inactive และรายการนอกทะเบียนไม่ถูกนับในสถิติการเข้างาน** แต่ยังแสดงใน `roster`/`logs` เพื่อการตรวจสอบ
 - `logs`: รายการของวันที่เลือก **เรียงล่าสุดก่อน** สูงสุด `ADMIN_LOG_LIMIT = 300` รายการ; `logsTruncated = true` เมื่อมีมากกว่า 300 (`logsTotal` คือจำนวนทั้งหมดของวันนั้น และสถิติคำนวณจากทุกรายการ) — แถว `CheckOut` เดิม (ถ้ามี) จะแสดงเป็น `typeLabel: "ออกงาน (รายการเดิม)"` โดยไม่ถูกนับในสถิติการเข้างาน
-- `trend`: 7 วันย้อนหลังถึงวันที่เลือก (ตามเวลาไทย) นับ **จำนวน `EmpID` ที่ไม่ซ้ำกัน** ที่มี CheckIn ในแต่ละวัน (ไม่นับแถวที่ไม่มี `EmpID` และไม่นับ CheckOut เดิม)
+- `trend`: 7 วันย้อนหลังถึงวันที่เลือก (ตามเวลาไทย) นับ **จำนวน `EmpID` ที่ไม่ซ้ำกัน** ที่มี CheckIn ในแต่ละวัน (ไม่นับแถวที่ไม่มี `EmpID` และไม่นับ CheckOut เดิม) — มี `checkOutCount: 0` คงไว้เพื่อความเข้ากันได้กับหน้าเว็บเวอร์ชันเก่า
+- **ฟิลด์ความเข้ากันได้กับ `admin.html` เวอร์ชันเก่า** (ระหว่างรอ GitHub Pages อัปเดต): `stats.workingCount` = `checkedInCount`, `stats.completedCount` = 0, `stats.checkoutOnlyCount` = 0, `stats.totalCheckOutEvents` = จำนวนแถว `CheckOut` เดิม (ถ้ามี), `roster[].checkOut` = `null` — หน้าเว็บเวอร์ชันใหม่ไม่ใช้ฟิลด์เหล่านี้
 - `requests`: คำขอลงทะเบียนที่ยังรออนุมัติ (`Status = Pending`) จากแท็บ `Requests` เรียงเก่าสุดก่อน — `lineUserId`, `displayName`, `requestedAt` (ISO), `requestedAtText` (เวลาไทยปี พ.ศ.)
 - `admins`: รายชื่อผู้ดูแลระบบทั้งหมด (รวมจาก `ADMIN_LINE_USER_IDS` + แท็บ `Admins`) — `source: "property"` (ลบในแอปไม่ได้) หรือ `"sheet"` (ลบได้ในแท็บผู้ดูแล), `sourceLabel`, `addedAtText`
 - `notification`: สถานะการตั้งค่าการแจ้งเตือน — `configured`, `hasAccessToken` (บูลีน), `recipientCount` (จำนวนปลายทาง), `types`, `missing` (รายชื่อ Script Property ที่ขาด) **ไม่ส่ง token หรือรายการ userId/groupId จริง**
@@ -1108,7 +1120,7 @@ LINE Login channel ใหม่จะมีสถานะเป็น **Develop
 | `ADMIN_NOT_FOUND` | ไม่พบผู้ดูแลในแท็บ `Admins` สำหรับลบ | — |
 | `ADMIN_FROM_PROPERTY` | ผู้ดูแลรายนั้นมาจาก `ADMIN_LINE_USER_IDS` จึงลบจากหน้าเว็บไม่ได้ | — |
 | `CANNOT_REMOVE_SELF` | พยายามลบสิทธิ์ผู้ดูแลของบัญชีตัวเอง | — |
-| `INVALID_ADMIN_DATA` | ข้อมูลเพิ่ม/ลบผู้ดูแลไม่ผ่านกฎ (ขาด `lineUserId` หรือรูปแบบผิด) | — |
+| `INVALID_ADMIN_DATA` | ข้อมูลเพิ่ม/ลบผู้ดูแลหรือคำขอลงทะเบียนไม่ผ่านกฎ (ขาด `lineUserId` หรือรูปแบบผิด) | — |
 | `INVALID_DATE` | `date` ใน `adminDashboard` ไม่ใช่ `YYYY-MM-DD` หรือวันที่ไม่มีจริง | — |
 | `INVALID_EMPLOYEE_DATA` | ข้อมูลพนักงานไม่ผ่านกฎ (ฟิลด์ขาด/ผิดรูปแบบ/สถานะไม่ถูกต้อง) หรือ `mode` ผิด | — |
 | `BRANCH_NOT_FOUND` | ไม่พบ `defaultBranch` ในแท็บ `Branches` | — |

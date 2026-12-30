@@ -493,7 +493,9 @@ function authorizeApp() {
   const expectedHeaders = {
     Branches: ['BranchID', 'BranchName', 'Lat', 'Lng', 'RadiusMeters'],
     Employees: ['LINE_UserId', 'EmpID', 'EmpName', 'DefaultBranch', 'Status'],
-    Logs: LOG_HEADERS
+    Logs: LOG_HEADERS,
+    Requests: REQUEST_HEADERS,
+    Admins: ADMIN_HEADERS
   };
   const problems = [];
 
@@ -1409,7 +1411,8 @@ function deleteAccessRequestsByUserId_(lineUserId) {
 
 /**
  * รับคำขอลงทะเบียนจากพนักงาน (เรียกจาก doPost ด้วย action = "requestAccess")
- * payload: { action: "requestAccess", userId, displayName }
+ * payload: { action: "requestAccess", userId, displayName, idToken }
+ * ต้องมี LINE ID token ที่ตรวจกับ LINE Verify API แล้วว่าเป็นของ userId เดียวกัน
  */
 function handleRequestAccess_(payload) {
   const userId = cellText_(payload && payload.userId);
@@ -1419,6 +1422,26 @@ function handleRequestAccess_(payload) {
   if (userId.length > 128 || !/^[A-Za-z0-9_-]+$/.test(userId)) {
     throw appError_('INVALID_REQUEST', 'รหัสผู้ใช้ LINE ไม่ถูกต้อง กรุณาเปิดแอปผ่าน LINE ใหม่อีกครั้ง');
   }
+
+  // ยืนยันตัวตนกับ LINE เพื่อป้องกันการยิงคำขอด้วย userId ปลอม/สุ่ม
+  const channelId = getScriptProperty_(PROP_LINE_LOGIN_CHANNEL_ID);
+  if (!channelId) {
+    throw appError_('REQUEST_AUTH_UNAVAILABLE', 'ยังไม่ได้ตั้งค่าการยืนยันตัวตนสำหรับคำขอลงทะเบียน กรุณาติดต่อผู้ดูแลระบบ');
+  }
+  const idToken = cellText_(payload && payload.idToken);
+  if (!idToken) {
+    throw appError_('REQUEST_AUTH_FAILED', 'ไม่พบข้อมูลยืนยันตัวตนจาก LINE กรุณาปิดหน้าต่างแล้วเปิดแอปจาก LINE ใหม่อีกครั้ง');
+  }
+  let verified;
+  try {
+    verified = verifyLineIdToken_(idToken, channelId);
+  } catch (verifyErr) {
+    throw appError_('REQUEST_AUTH_FAILED', 'ยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาปิดหน้าต่างแล้วเปิดแอปจาก LINE ใหม่อีกครั้ง');
+  }
+  if (verified.userId !== userId) {
+    throw appError_('UNAUTHORIZED', 'รหัสผู้ใช้ LINE ไม่ตรงกับบัญชีที่ยืนยันตัวตน กรุณาเปิดแอปผ่าน LINE ใหม่อีกครั้ง');
+  }
+
   let displayName = cellText_(payload && payload.displayName)
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -1471,7 +1494,7 @@ function handleRequestAccess_(payload) {
 function adminRejectAccessRequest_(payload, admin) {
   const lineUserId = cellText_(payload && payload.lineUserId);
   if (!lineUserId) {
-    throw appError_('INVALID_REQUEST', 'ไม่พบรหัสผู้ใช้ LINE ของคำขอที่ต้องการลบ');
+    throw appError_('INVALID_ADMIN_DATA', 'ไม่พบรหัสผู้ใช้ LINE ของคำขอที่ต้องการลบ');
   }
   return withScriptLock_(function () {
     const removed = deleteAccessRequestsByUserId_(lineUserId);
@@ -1526,6 +1549,8 @@ function makeAdminRosterItem_(emp, agg, isKnown) {
     isKnown: Boolean(isKnown),
     state: state,
     checkIn: checkIn,
+    // คงไว้เป็น null เพื่อความเข้ากันได้กับ admin.html เวอร์ชันเก่า (ระบบไม่มีเช็คเอาท์แล้ว)
+    checkOut: null,
     lastLog: agg ? agg.lastLog : null,
     logCount: agg ? agg.logCount : 0
   };
@@ -1672,7 +1697,12 @@ function buildAdminDashboardData_(payload) {
     notCheckedInCount: 0,
     unknownLogEmployeeCount: 0,
     totalCheckInEvents: 0,
-    totalLogs: selectedLogs.length
+    totalLogs: selectedLogs.length,
+    // ฟิลด์ความเข้ากันได้กับ admin.html เวอร์ชันเก่า (ระหว่างรอ GitHub Pages อัปเดต)
+    workingCount: 0,
+    completedCount: 0,
+    checkoutOnlyCount: 0,
+    totalCheckOutEvents: 0
   };
   roster.forEach(function (item) {
     if (!item.isKnown) {
@@ -1689,7 +1719,12 @@ function buildAdminDashboardData_(payload) {
   });
   selectedLogs.forEach(function (item) {
     if (item.entry.type === 'CheckIn') stats.totalCheckInEvents++;
+    else if (item.entry.type === 'CheckOut') stats.totalCheckOutEvents++;
   });
+  // ระบบมีเฉพาะเช็คอิน: ทุกคนที่เช็คอินแล้วถือเป็น "เข้างานแล้ว" ไม่มีการนับออกงาน
+  stats.workingCount = stats.checkedInCount;
+  stats.completedCount = 0;
+  stats.checkoutOnlyCount = 0;
 
   const trend = trendOrder.map(function (key) {
     const bucket = trendBuckets[key];
@@ -1697,6 +1732,7 @@ function buildAdminDashboardData_(payload) {
       date: key,
       label: Utilities.formatDate(new Date(key + 'T00:00:00+07:00'), TIME_ZONE, 'dd/MM'),
       checkInCount: Object.keys(bucket.checkIn).length,
+      checkOutCount: 0,
       isSelected: key === dateStr
     };
   });

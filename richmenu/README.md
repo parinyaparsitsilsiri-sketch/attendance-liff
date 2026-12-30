@@ -28,9 +28,9 @@
 
 1. ตรวจว่าอัปโหลดโฟลเดอร์ `richmenu/` ขึ้น GitHub Pages แล้ว (รูปต้องเปิดได้ที่
    `https://parinyaparsitsilsiri-sketch.github.io/attendance-liff/richmenu/rich-menu-employee.png`)
-2. ตรวจว่า Script Properties มี `LINE_CHANNEL_ACCESS_TOKEN` (ของ Messaging API channel) และ `ADMIN_LINE_USER_IDS` แล้ว
+2. ตรวจว่า Script Properties มี `LINE_CHANNEL_ACCESS_TOKEN` (ของ Messaging API channel) และ `ADMIN_LINE_USER_IDS` (ผู้ดูแลคนแรก) แล้ว — ผู้ดูแลที่เพิ่มผ่านแท็บ **ผู้ดูแล** (แท็บ `Admins`) จะถูกนำไปกำหนดเมนูผู้ดูแลด้วยเมื่อรัน `setupRichMenu`
 3. เปิด Apps Script Editor → เลือกฟังก์ชัน **`setupRichMenu`** → กด **Run**
-   - สร้าง Rich Menu 2 ชุด, อัปโหลดรูป, ตั้งเมนูพนักงานเป็นเมนูหลักของทุกคน และกำหนดเมนูผู้ดูแลให้ `userId` ใน `ADMIN_LINE_USER_IDS`
+   - สร้าง Rich Menu 2 ชุด, อัปโหลดรูป, ตั้งเมนูพนักงานเป็นเมนูหลักของทุกคน และกำหนดเมนูผู้ดูแลให้ผู้ดูแลทุกคน (`ADMIN_LINE_USER_IDS` + แท็บ `Admins`)
    - ลบ Rich Menu เวอร์ชันเก่าที่ชื่อ `attendance-employee-menu` / `attendance-admin-menu` ให้อัตโนมัติ
 4. เปิดแชต OA ใน LINE → ดูแถบเมนูด้านล่างสุด (เช่น "เมนูตอกบัตร") → กดทดสอบทั้งสองปุ่ม
 

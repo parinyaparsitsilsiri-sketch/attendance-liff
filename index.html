@@ -1663,10 +1663,20 @@
             throw new AppError('ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาเชื่อมต่อ Wi-Fi หรือข้อมูลมือถือแล้วลองใหม่อีกครั้ง', 'OFFLINE');
           }
           const displayName = profile && profile.displayName ? String(profile.displayName).trim() : '';
+          let idToken = '';
+          try {
+            idToken = await liff.getIDToken();
+          } catch (tokenErr) {
+            idToken = '';
+          }
+          if (!idToken) {
+            throw new AppError('ไม่สามารถยืนยันตัวตนกับ LINE ได้ กรุณาปิดหน้าต่างแล้วเปิดแอปจาก LINE ใหม่อีกครั้ง', 'NO_ID_TOKEN');
+          }
           const data = await submitAttendance({
             action: 'requestAccess',
             userId: userId,
-            displayName: displayName
+            displayName: displayName,
+            idToken: idToken
           });
           if (!data.ok) {
             throw new AppError(data.message || 'ส่งคำขอลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', data.code || 'SERVER_ERROR');
