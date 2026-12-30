@@ -876,7 +876,6 @@
     }
 
     .legend-dot.in { background: var(--green-500); }
-    .legend-dot.out { background: #7aa7f8; }
 
     .trend-chart {
       display: grid;
@@ -926,7 +925,6 @@
     }
 
     .trend-counts .in { color: var(--green-700); }
-    .trend-counts .out { color: #3b6fd4; }
 
     .trend-bars {
       display: flex;
@@ -946,7 +944,6 @@
     }
 
     .trend-bar.in { background: linear-gradient(180deg, #2ad473 0%, #05a948 100%); }
-    .trend-bar.out { background: linear-gradient(180deg, #9dbfef 0%, #6f9ef0 100%); }
     .trend-bar.zero { background: #dbe6df; }
 
     .trend-day {
@@ -1124,11 +1121,6 @@
       color: var(--green-800);
     }
 
-    .time-pill.out {
-      background: var(--blue-soft);
-      color: #1e40af;
-    }
-
     .time-pill.missing {
       background: transparent;
       border: 1px dashed var(--line-strong);
@@ -1157,7 +1149,6 @@
     .chip-working { background: var(--green-100); color: var(--green-800); border-color: #b9e6ca; }
     .chip-done { background: var(--blue-soft); color: #1d4ed8; border-color: var(--blue-line); }
     .chip-notyet { background: #eef1ef; color: #5b6b61; border-color: #dbe4de; }
-    .chip-checkoutonly { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
     .chip-inactive { background: #eef1ef; color: #6b7a71; border-color: #dbe4de; }
     .chip-unknown { background: var(--violet-soft); color: var(--violet); border-color: #ddd0fb; }
     .chip-active { background: var(--green-100); color: var(--green-800); border-color: #b9e6ca; }
@@ -1327,8 +1318,23 @@
 
     .emp-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
+    }
+
+    .admin-add-form {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .admin-note {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
     }
 
     .empty-state {
@@ -1944,7 +1950,7 @@
           </div>
           <div style="min-width:0">
             <h1 class="brand-title">ระบบหลังบ้าน</h1>
-            <p class="brand-sub">แดชบอร์ด · พนักงาน · แจ้งเตือน</p>
+            <p class="brand-sub">แดชบอร์ด · พนักงาน · ผู้ดูแล · แจ้งเตือน</p>
           </div>
         </div>
         <div class="topbar-actions">
@@ -2009,6 +2015,11 @@
           แจ้งเตือน
           <span id="tabNotifyDot" class="tab-badge warn hidden">!</span>
         </button>
+        <button id="tabBtnAdmins" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-admins" data-tab="admins">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          ผู้ดูแล
+          <span id="tabAdminCount" class="tab-badge hidden">0</span>
+        </button>
       </div>
 
       <!-- ===== แท็บภาพรวม ===== -->
@@ -2019,11 +2030,10 @@
             <div class="section-head">
               <div>
                 <h2 id="trendTitle" class="card-title">แนวโน้ม 7 วัน</h2>
-                <p class="card-sub">จำนวนพนักงานที่เข้างานและออกงานต่อวัน (กดที่วันเพื่อดูข้อมูล)</p>
+                <p class="card-sub">จำนวนพนักงานที่เช็คอินเข้างานต่อวัน (กดที่วันเพื่อดูข้อมูล)</p>
               </div>
               <div class="trend-legend" aria-hidden="true">
                 <span class="legend-item"><span class="legend-dot in"></span>เข้างาน</span>
-                <span class="legend-item"><span class="legend-dot out"></span>ออกงาน</span>
               </div>
             </div>
             <div id="trendChart" class="trend-chart" role="group" aria-label="กราฟจำนวนพนักงานย้อนหลัง 7 วัน"></div>
@@ -2039,8 +2049,7 @@
             <div class="roster-tools">
               <div id="rosterFilters" class="filter-chips" role="group" aria-label="กรองตามสถานะ">
                 <button type="button" class="filter-chip" data-rfilter="all" aria-pressed="true">ทั้งหมด</button>
-                <button type="button" class="filter-chip" data-rfilter="working" aria-pressed="false">กำลังทำงาน</button>
-                <button type="button" class="filter-chip" data-rfilter="done" aria-pressed="false">เข้า–ออกครบ</button>
+                <button type="button" class="filter-chip" data-rfilter="working" aria-pressed="false">เข้างานแล้ว</button>
                 <button type="button" class="filter-chip" data-rfilter="not_arrived" aria-pressed="false">ยังไม่เข้างาน</button>
               </div>
               <span id="rosterCount" class="roster-count"></span>
@@ -2054,6 +2063,16 @@
 
       <!-- ===== แท็บพนักงาน ===== -->
       <section id="tab-employees" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnEmployees">
+        <section id="requestCard" class="card hidden" aria-labelledby="reqTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="reqTitle" class="card-title">คำขอลงทะเบียนรออนุมัติ</h2>
+              <p id="reqSummary" class="card-sub">—</p>
+            </div>
+          </div>
+          <div id="requestList" class="employee-list"></div>
+        </section>
+
         <section class="card" aria-labelledby="empTitle">
           <div class="section-head">
             <div>
@@ -2083,12 +2102,40 @@
         </section>
       </section>
 
+      <!-- ===== แท็บผู้ดูแลระบบ ===== -->
+      <section id="tab-admins" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnAdmins">
+        <section class="card" aria-labelledby="adminMgrTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="adminMgrTitle" class="card-title">จัดการผู้ดูแลระบบ</h2>
+              <p class="card-sub">เพิ่มหรือลบผู้ดูแลระบบได้เองในแอป — ผู้ที่ถูกเพิ่มจะเข้าหน้าหลังบ้านนี้ได้ทันที</p>
+            </div>
+          </div>
+          <form id="adminAddForm" class="admin-add-form" novalidate>
+            <div class="field">
+              <label for="fNewAdminId">LINE User ID ของผู้ดูแลใหม่ <span class="req">*</span></label>
+              <input id="fNewAdminId" class="input" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" placeholder="เช่น U1234567890abcdef..." required>
+              <p class="field-hint">ให้ผู้ที่จะเป็นผู้ดูแลเปิดลิงก์หน้าหลังบ้าน (ADMIN_LIFF_ID) แล้วคัดลอกรหัส LINE User ID จากหน้าจอ "ยังไม่มีสิทธิ์ผู้ดูแล" ส่งมาให้คุณ</p>
+            </div>
+            <div class="field">
+              <label for="fNewAdminName">ชื่อผู้ดูแล (ไม่บังคับ)</label>
+              <input id="fNewAdminName" class="input" type="text" autocomplete="off" maxlength="100" placeholder="เช่น คุณสมศรี">
+            </div>
+            <div id="adminAddError" class="alert alert-error hidden" role="alert"></div>
+            <button id="adminAddBtn" type="submit" class="btn btn-primary btn-block">
+              <span id="adminAddLabel">เพิ่มผู้ดูแลระบบ</span>
+            </button>
+          </form>
+          <div id="adminList" class="employee-list"></div>
+        </section>
+      </section>
+
       <!-- ===== แท็บบันทึกเวลา ===== -->
       <section id="tab-logs" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnLogs">
         <section class="card" aria-labelledby="logTitle">
           <div class="section-head">
             <div>
-              <h2 id="logTitle" class="card-title">บันทึกเวลาเข้า–ออกงาน</h2>
+              <h2 id="logTitle" class="card-title">บันทึกเวลาเข้างาน</h2>
               <p id="logSummary" class="card-sub">—</p>
             </div>
           </div>
@@ -2129,7 +2176,7 @@
             <li>คัดลอก <strong>Channel access token (long-lived)</strong> จากแท็บ Basic settings ของ Messaging API channel</li>
             <li>หา <strong>userId</strong> ของเจ้านาย (ขึ้นต้นด้วย <code class="inline-code">U</code>) หรือ <strong>groupId</strong> ของกลุ่ม (ขึ้นต้นด้วย <code class="inline-code">C</code>) แล้วนำไปใส่ใน <code class="inline-code">BOSS_NOTIFY_IDS</code> คั่นหลายคนด้วยจุลภาค</li>
             <li>ไปที่ Apps Script → <strong>Project Settings → Script Properties</strong> แล้วเพิ่ม <code class="inline-code">LINE_CHANNEL_ACCESS_TOKEN</code> และ <code class="inline-code">BOSS_NOTIFY_IDS</code></li>
-            <li>หากต้องการแจ้งเตือนตอนออกงานด้วย ให้เพิ่ม <code class="inline-code">NOTIFY_TYPES</code> เป็น <code class="inline-code">CheckIn,CheckOut</code> (ค่าเริ่มต้นแจ้งเฉพาะเข้างาน)</li>
+            <li>ระบบส่งแจ้งเตือนเฉพาะการ <strong>เช็คอินเข้างาน</strong> เท่านั้น (ไม่มีการแจ้งเตือนออกงาน) โดยไม่ต้องตั้งค่า <code class="inline-code">NOTIFY_TYPES</code></li>
             <li>กลับมากด <strong>ส่งข้อความทดสอบ</strong> เพื่อตรวจสอบว่าผู้รับได้รับข้อความ</li>
           </ol>
         </section>
@@ -2177,7 +2224,7 @@
           <div class="field">
             <label for="fStatus">สถานะบัญชี <span class="req">*</span></label>
             <select id="fStatus" class="select" required>
-              <option value="Active">ใช้งาน (Active) — เช็คอิน–เช็คเอาท์ได้ตามปกติ</option>
+              <option value="Active">ใช้งาน (Active) — เช็คอินเข้างานได้ตามปกติ</option>
               <option value="Inactive">ระงับ (Inactive) — ไม่สามารถใช้งานได้</option>
             </select>
           </div>
@@ -2235,14 +2282,13 @@
 
       const TYPE_META = {
         CheckIn: { label: 'เข้างาน', chipClass: 'chip-working' },
-        CheckOut: { label: 'ออกงาน', chipClass: 'chip-done' }
+        // รายการ CheckOut เดิมในชีต (เลิกใช้งานแล้ว) แสดงในประวัติย้อนหลังเท่านั้น
+        CheckOut: { label: 'ออกงาน (รายการเดิม)', chipClass: 'chip-done' }
       };
 
       const ROSTER_STATE_META = {
-        working: { label: 'กำลังทำงาน', chipClass: 'chip-working' },
-        checked_out: { label: 'เข้า–ออกครบแล้ว', chipClass: 'chip-done' },
-        not_arrived: { label: 'ยังไม่เข้างาน', chipClass: 'chip-notyet' },
-        checkout_only: { label: 'ออกงานแล้ว (ไม่พบเข้างาน)', chipClass: 'chip-checkoutonly' }
+        working: { label: 'เข้างานแล้ว', chipClass: 'chip-working' },
+        not_arrived: { label: 'ยังไม่เข้างาน', chipClass: 'chip-notyet' }
       };
 
       const MISSING_PROP_LABELS = {
@@ -2313,11 +2359,13 @@
         tabEmpCount: $('tabEmpCount'),
         tabLogCount: $('tabLogCount'),
         tabNotifyDot: $('tabNotifyDot'),
+        tabAdminCount: $('tabAdminCount'),
         tabPanels: {
           overview: $('tab-overview'),
           employees: $('tab-employees'),
           logs: $('tab-logs'),
-          notify: $('tab-notify')
+          notify: $('tab-notify'),
+          admins: $('tab-admins')
         },
         tabButtons: Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-tab]')),
         statsGrid: $('statsGrid'),
@@ -2334,6 +2382,16 @@
         empSummary: $('empSummary'),
         empList: $('empList'),
         empEmpty: $('empEmpty'),
+        requestCard: $('requestCard'),
+        reqSummary: $('reqSummary'),
+        requestList: $('requestList'),
+        adminAddForm: $('adminAddForm'),
+        fNewAdminId: $('fNewAdminId'),
+        fNewAdminName: $('fNewAdminName'),
+        adminAddError: $('adminAddError'),
+        adminAddBtn: $('adminAddBtn'),
+        adminAddLabel: $('adminAddLabel'),
+        adminList: $('adminList'),
         logSummary: $('logSummary'),
         logList: $('logList'),
         logEmpty: $('logEmpty'),
@@ -2390,6 +2448,9 @@
         testResult: null,
         modal: null,
         pendingDelete: null,
+        approvingRequest: false,
+        requestBusy: '',
+        adminSubmitting: false,
         lastFocus: null,
         lastLoadedAt: 0,
         autoTimer: null,
@@ -2630,8 +2691,8 @@
           el.deniedTitle.textContent = 'บัญชี LINE นี้ยังไม่ใช่ผู้ดูแลระบบ';
           el.deniedMessage.textContent = (err && err.message) || 'บัญชี LINE นี้ไม่มีสิทธิ์เข้าถึงระบบหลังบ้าน';
           setDeniedSteps([
-            'คัดลอกรหัสผู้ใช้ LINE ของคุณจากกล่องด้านบน',
-            'เปิด Apps Script → <strong>Project Settings → Script Properties</strong> → แก้ไข <code>ADMIN_LINE_USER_IDS</code> โดยเพิ่มรหัสผู้ใช้ LINE นี้ (หลายคนคั่นด้วยจุลภาค)',
+            'คัดลอกรหัสผู้ใช้ LINE ของคุณจากกล่องด้านบน แล้วส่งให้ผู้ดูแลระบบท่านหนึ่ง',
+            'ให้ผู้ดูแลระบบเข้าแท็บ <strong>ผู้ดูแล</strong> ในหน้าหลังบ้าน แล้วกดเพิ่มรหัสผู้ใช้ LINE นี้ (หรือแก้ไข <code>ADMIN_LINE_USER_IDS</code> ใน Apps Script → Project Settings → Script Properties)',
             'กลับมากด <strong>ลองใหม่อีกครั้ง</strong> หากยังไม่เข้าสู่ระบบให้โหลดหน้าใหม่'
           ]);
           el.deniedRetryBtn.textContent = 'ลองใหม่อีกครั้ง';
@@ -2869,7 +2930,9 @@
         renderNotifyBanner();
         renderTabsBadges();
         renderOverview();
+        renderRequests();
         renderEmployees();
+        renderAdmins();
         renderLogs();
         renderNotify();
       }
@@ -2899,6 +2962,9 @@
         el.tabEmpCount.classList.toggle('hidden', !data.employees.length);
         el.tabLogCount.textContent = String(data.logsTotal);
         el.tabLogCount.classList.toggle('hidden', !data.logsTotal);
+        const admins = Array.isArray(data.admins) ? data.admins : [];
+        el.tabAdminCount.textContent = String(admins.length);
+        el.tabAdminCount.classList.toggle('hidden', !admins.length);
         const configured = Boolean(data.notification && data.notification.configured);
         el.tabNotifyDot.classList.toggle('hidden', configured);
       }
@@ -2922,13 +2988,12 @@
         const data = state.data;
         if (!data) return;
         const stats = data.stats || {};
+        const otherLogs = Math.max(0, (Number(stats.totalLogs) || 0) - (Number(stats.totalCheckInEvents) || 0));
         const cards = [
           { label: 'เข้างานแล้ว', value: stats.checkedInCount, unit: ' / ' + stats.activeEmployees + ' คน', sub: 'จากพนักงานที่ใช้งานทั้งหมด', icon: ICONS.userCheck, tone: 'tone-green' },
-          { label: 'กำลังทำงาน', value: stats.workingCount, sub: 'เข้างานแล้วยังไม่เช็คเอาท์', icon: ICONS.activity, tone: 'tone-teal' },
-          { label: 'ครบเข้า–ออก', value: stats.completedCount, sub: 'เข้างานและออกงานแล้ว', icon: ICONS.checkCircle, tone: 'tone-blue' },
-          { label: 'ยังไม่เข้างาน', value: stats.notCheckedInCount, sub: stats.checkoutOnlyCount ? 'รวมออกงานโดยไม่พบเข้างาน ' + stats.checkoutOnlyCount + ' คน' : 'ยังไม่มีรายการเข้างานในวันนี้', icon: ICONS.clock, tone: 'tone-amber' },
+          { label: 'ยังไม่เข้างาน', value: stats.notCheckedInCount, sub: 'ยังไม่มีรายการเช็คอินในวันนี้', icon: ICONS.clock, tone: 'tone-amber' },
           { label: 'พนักงานทั้งหมด', value: stats.totalEmployees, sub: 'ใช้งาน ' + stats.activeEmployees + ' · ระงับ ' + stats.inactiveEmployees + ' คน', icon: ICONS.users, tone: 'tone-violet' },
-          { label: 'รายการในวันนี้', value: stats.totalLogs, sub: 'เข้างาน ' + stats.totalCheckInEvents + ' · ออกงาน ' + stats.totalCheckOutEvents + ' รายการ', icon: ICONS.list, tone: 'tone-rose' }
+          { label: 'เช็คอินในวันนี้', value: stats.totalCheckInEvents, sub: otherLogs > 0 ? 'มีรายการเดิมในบันทึกอีก ' + otherLogs + ' รายการ' : 'รายการเช็คอินเข้างานทั้งหมด', icon: ICONS.list, tone: 'tone-rose' }
         ];
         el.statsGrid.innerHTML = cards.map(function (card) {
           const valueText = card.value === null || card.value === undefined ? '-' : String(card.value);
@@ -2950,22 +3015,19 @@
         }
         let max = 1;
         trend.forEach(function (t) {
-          max = Math.max(max, Number(t.checkInCount) || 0, Number(t.checkOutCount) || 0);
+          max = Math.max(max, Number(t.checkInCount) || 0);
         });
         el.trendChart.innerHTML = trend.map(function (t) {
           const inCount = Number(t.checkInCount) || 0;
-          const outCount = Number(t.checkOutCount) || 0;
           const inHeight = inCount > 0 ? Math.max(10, Math.round(inCount / max * 100)) : 0;
-          const outHeight = outCount > 0 ? Math.max(10, Math.round(outCount / max * 100)) : 0;
           const isFuture = String(t.date) > String(data.today);
           const selected = Boolean(t.isSelected) || t.date === data.selectedDate;
-          const title = t.label + ': เข้างาน ' + inCount + ' คน · ออกงาน ' + outCount + ' คน';
+          const title = t.label + ': เข้างาน ' + inCount + ' คน';
           return '<button type="button" class="trend-col" data-date="' + esc(t.date) + '" aria-pressed="' + (selected ? 'true' : 'false') + '"' +
             (isFuture ? ' disabled' : '') + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">' +
-            '<span class="trend-counts" aria-hidden="true"><span class="in">' + inCount + '</span><span class="out">' + outCount + '</span></span>' +
+            '<span class="trend-counts" aria-hidden="true"><span class="in">' + inCount + '</span></span>' +
             '<span class="trend-bars" aria-hidden="true">' +
               '<span class="trend-bar in' + (inCount ? '' : ' zero') + '" style="height:' + (inCount ? inHeight + '%' : '3px') + '"></span>' +
-              '<span class="trend-bar out' + (outCount ? '' : ' zero') + '" style="height:' + (outCount ? outHeight + '%' : '3px') + '"></span>' +
             '</span>' +
             '<span class="trend-day" aria-hidden="true">' + esc(t.label) + '</span>' +
           '</button>';
@@ -2976,8 +3038,7 @@
         if (filter === 'all') return true;
         const isActiveKnown = Boolean(item.isKnown) && item.status === 'Active';
         if (!isActiveKnown) return false;
-        if (filter === 'working') return item.state === 'working';
-        if (filter === 'done') return item.state === 'checked_out';
+        if (filter === 'working') return Boolean(item.checkIn);
         if (filter === 'not_arrived') return !item.checkIn;
         return true;
       }
@@ -2999,11 +3060,6 @@
           pills.push('<span class="time-pill in">เข้างาน ' + esc(formatClock(item.checkIn.timeText)) + ' น.</span>');
         } else if (isActiveKnown) {
           pills.push('<span class="time-pill missing">ยังไม่เข้างาน</span>');
-        }
-        if (item.checkOut) {
-          pills.push('<span class="time-pill out">ออกงาน ' + esc(formatClock(item.checkOut.timeText)) + ' น.</span>');
-        } else if (item.checkIn) {
-          pills.push('<span class="time-pill missing">ยังไม่ออกงาน</span>');
         }
         return '<li class="roster-row">' +
           '<div class="roster-avatar' + avatarClass + '" aria-hidden="true">' + esc(initialOf(name)) + '</div>' +
@@ -3060,10 +3116,12 @@
         if (!data) return;
         const logs = data.logs || [];
         const stats = data.stats || {};
-        el.logSummary.textContent = data.dateLabel + ' · เข้างาน ' + (stats.totalCheckInEvents || 0) + ' รายการ · ออกงาน ' + (stats.totalCheckOutEvents || 0) + ' รายการ';
+        const otherLogs = Math.max(0, (Number(stats.totalLogs) || 0) - (Number(stats.totalCheckInEvents) || 0));
+        el.logSummary.textContent = data.dateLabel + ' · เข้างาน ' + (stats.totalCheckInEvents || 0) + ' รายการ' +
+          (otherLogs > 0 ? ' · รายการเดิม (ออกงาน) ' + otherLogs + ' รายการ' : '');
         if (!logs.length) {
           el.logList.innerHTML = '';
-          el.logEmpty.innerHTML = '<strong>ยังไม่มีบันทึกเวลาในวันนี้</strong>เมื่อพนักงานเช็คอินหรือเช็คเอาท์ รายการจะแสดงที่นี่';
+          el.logEmpty.innerHTML = '<strong>ยังไม่มีบันทึกเวลาในวันนี้</strong>เมื่อพนักงานเช็คอินเข้างาน รายการจะแสดงที่นี่';
           el.logEmpty.classList.remove('hidden');
           el.logNote.classList.add('hidden');
           return;
@@ -3230,6 +3288,84 @@
         return null;
       }
 
+      function findRequest(lineUserId) {
+        const list = (state.data && state.data.requests) || [];
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].lineUserId === lineUserId) return list[i];
+        }
+        return null;
+      }
+
+      // ====== คำขอลงทะเบียนพนักงาน (ส่งจากหน้า LIFF) ======
+      function renderRequestCard(req) {
+        const name = req.displayName || 'ผู้ใช้ LINE';
+        const metaBits = [];
+        if (req.requestedAtText) metaBits.push('ส่งเมื่อ ' + esc(req.requestedAtText));
+        return '<article class="emp-card">' +
+          '<div class="emp-card-top">' +
+            '<div class="emp-avatar" aria-hidden="true">' + esc(initialOf(name)) + '</div>' +
+            '<div class="emp-identity">' +
+              '<h3 class="emp-name">' + esc(name) + '</h3>' +
+              '<div class="emp-id-line"><span class="chip chip-notyet">รออนุมัติ</span>' +
+                (metaBits.length ? '<span>' + metaBits.join(' · ') + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="emp-line-row">' +
+            '<span class="emp-line-label">LINE ID</span>' +
+            '<span class="emp-line-id" title="' + esc(req.lineUserId) + '">' + esc(req.lineUserId) + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-action="copy-req-line" data-line-user-id="' + esc(req.lineUserId) + '" aria-label="คัดลอก LINE User ID ของ ' + esc(name) + '">' + ICONS.copy + 'คัดลอก</button>' +
+          '</div>' +
+          '<div class="emp-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="approve-req" data-line-user-id="' + esc(req.lineUserId) + '">' + ICONS.check + 'อนุมัติ (เพิ่มเป็นพนักงาน)</button>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-action="reject-req" data-line-user-id="' + esc(req.lineUserId) + '">' + ICONS.trash + 'ปฏิเสธ (ลบคำขอ)</button>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderRequests() {
+        const data = state.data;
+        if (!data) return;
+        const requests = Array.isArray(data.requests) ? data.requests : [];
+        el.requestCard.classList.toggle('hidden', !requests.length);
+        if (!requests.length) {
+          el.reqSummary.textContent = '';
+          el.requestList.innerHTML = '';
+          return;
+        }
+        el.reqSummary.textContent = 'มีคำขอรออนุมัติ ' + requests.length + ' รายการ — กด "อนุมัติ" เพื่อเพิ่มเป็นพนักงาน หรือ "ปฏิเสธ" เพื่อลบคำขอ';
+        el.requestList.innerHTML = requests.map(renderRequestCard).join('');
+      }
+
+      async function handleRejectRequest(lineUserId) {
+        if (state.requestBusy) return;
+        const req = findRequest(lineUserId);
+        const name = req && req.displayName ? req.displayName : lineUserId;
+        if (typeof window.confirm === 'function' &&
+            !window.confirm('ปฏิเสธคำขอลงทะเบียนของ "' + name + '" และลบคำขอออกจากระบบใช่หรือไม่?')) {
+          return;
+        }
+        state.requestBusy = lineUserId;
+        try {
+          const result = await apiCall('adminRejectAccessRequest', { lineUserId: lineUserId });
+          state.requestBusy = '';
+          showToast(result.message || 'ปฏิเสธและลบคำขอลงทะเบียนแล้ว');
+          await loadDashboard(state.selectedDate, { silent: true });
+        } catch (err) {
+          state.requestBusy = '';
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            handleAuthFailure(err);
+            return;
+          }
+          if (err instanceof AdminError && err.code === 'REQUEST_NOT_FOUND') {
+            showToast(err.message, true);
+            await loadDashboard(state.selectedDate, { silent: true });
+            return;
+          }
+          showToast((err && err.message) || 'ปฏิเสธคำขอไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', true);
+        }
+      }
+
       function getFilteredEmployees() {
         const data = state.data;
         const list = (data && data.employees) || [];
@@ -3290,6 +3426,141 @@
         el.empList.innerHTML = filtered.map(renderEmployeeCard).join('');
       }
 
+      // ====== แท็บผู้ดูแลระบบ ======
+      function findAdmin(lineUserId) {
+        const list = (state.data && state.data.admins) || [];
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].lineUserId === lineUserId) return list[i];
+        }
+        return null;
+      }
+
+      function renderAdminCard(item) {
+        const name = item.displayName || 'ผู้ดูแลระบบ';
+        const isSelf = item.lineUserId === state.adminUserId;
+        const canRemove = item.source === 'sheet' && !isSelf;
+        const metaBits = [];
+        if (item.addedAtText) metaBits.push('เพิ่มเมื่อ ' + esc(item.addedAtText));
+        return '<article class="emp-card">' +
+          '<div class="emp-card-top">' +
+            '<div class="emp-avatar" aria-hidden="true">' + esc(initialOf(name)) + '</div>' +
+            '<div class="emp-identity">' +
+              '<h3 class="emp-name">' + esc(name) + (isSelf ? ' (คุณ)' : '') + '</h3>' +
+              '<div class="emp-id-line"><span class="chip chip-active">ผู้ดูแลระบบ</span><span>' + esc(item.sourceLabel || '') + '</span>' +
+                (metaBits.length ? '<span>· ' + metaBits.join('') + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="emp-line-row">' +
+            '<span class="emp-line-label">LINE ID</span>' +
+            '<span class="emp-line-id" title="' + esc(item.lineUserId) + '">' + esc(item.lineUserId) + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-action="copy-admin-line" data-line-user-id="' + esc(item.lineUserId) + '" aria-label="คัดลอก LINE User ID ของ ' + esc(name) + '">' + ICONS.copy + 'คัดลอก</button>' +
+          '</div>' +
+          '<div class="emp-actions">' +
+            (canRemove
+              ? '<button type="button" class="btn btn-danger-soft btn-sm" data-action="remove-admin" data-line-user-id="' + esc(item.lineUserId) + '">' + ICONS.trash + 'ลบสิทธิ์ผู้ดูแล</button>'
+              : '<span class="admin-note">' + (isSelf ? 'บัญชีของคุณ — ไม่สามารถลบตัวเองได้' : 'กำหนดใน Script Properties — ลบจากแอปไม่ได้') + '</span>') +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderAdmins() {
+        const data = state.data;
+        if (!data) return;
+        const admins = Array.isArray(data.admins) ? data.admins : [];
+        if (!admins.length) {
+          el.adminList.innerHTML = '<div class="empty-state"><strong>ยังไม่มีข้อมูลผู้ดูแลระบบ</strong>เพิ่มผู้ดูแลด้วยแบบฟอร์มด้านบน</div>';
+          return;
+        }
+        el.adminList.innerHTML = admins.map(renderAdminCard).join('');
+      }
+
+      function setAdminFormError(message) {
+        const has = Boolean(message);
+        el.adminAddError.textContent = has ? message : '';
+        el.adminAddError.classList.toggle('hidden', !has);
+      }
+
+      async function handleAddAdmin(event) {
+        if (event) event.preventDefault();
+        if (state.adminSubmitting) return;
+        setAdminFormError('');
+        el.fNewAdminId.removeAttribute('aria-invalid');
+        const lineUserId = el.fNewAdminId.value.trim();
+        const displayName = el.fNewAdminName.value.trim();
+        if (!lineUserId) {
+          setAdminFormError('กรุณาระบุ LINE User ID ของผู้ดูแลระบบ');
+          try { el.fNewAdminId.setAttribute('aria-invalid', 'true'); el.fNewAdminId.focus(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+          return;
+        }
+        if (!/^[A-Za-z0-9_-]{1,128}$/.test(lineUserId)) {
+          setAdminFormError('LINE User ID ไม่ถูกต้อง ต้องเป็นตัวอักษรหรือตัวเลขภาษาอังกฤษ (A-Z, a-z, 0-9) หรือเครื่องหมาย - _ เท่านั้น และไม่มีช่องว่าง');
+          try { el.fNewAdminId.setAttribute('aria-invalid', 'true'); el.fNewAdminId.focus(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+          return;
+        }
+        if (displayName.length > 100) {
+          setAdminFormError('ชื่อผู้ดูแลต้องไม่เกิน 100 ตัวอักษร');
+          try { el.fNewAdminName.setAttribute('aria-invalid', 'true'); el.fNewAdminName.focus(); } catch (err) { /* ไม่ต้องทำอะไร */ }
+          return;
+        }
+        state.adminSubmitting = true;
+        el.adminAddBtn.disabled = true;
+        el.adminAddLabel.textContent = 'กำลังเพิ่ม...';
+        try {
+          const result = await apiCall('adminAddAdmin', { lineUserId: lineUserId, displayName: displayName });
+          state.adminSubmitting = false;
+          el.adminAddBtn.disabled = false;
+          el.adminAddLabel.textContent = 'เพิ่มผู้ดูแลระบบ';
+          el.fNewAdminId.value = '';
+          el.fNewAdminName.value = '';
+          showToast(result.message || 'เพิ่มผู้ดูแลระบบแล้ว');
+          await loadDashboard(state.selectedDate, { silent: true });
+        } catch (err) {
+          state.adminSubmitting = false;
+          el.adminAddBtn.disabled = false;
+          el.adminAddLabel.textContent = 'เพิ่มผู้ดูแลระบบ';
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            handleAuthFailure(err);
+            return;
+          }
+          const message = (err && err.message) || 'เพิ่มผู้ดูแลระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          setAdminFormError(message);
+          if (err instanceof AdminError && err.code === 'ADMIN_EXISTS') {
+            try { el.fNewAdminId.setAttribute('aria-invalid', 'true'); el.fNewAdminId.focus(); } catch (e) { /* ไม่ต้องทำอะไร */ }
+            await loadDashboard(state.selectedDate, { silent: true });
+          }
+        }
+      }
+
+      async function handleRemoveAdmin(lineUserId) {
+        if (state.adminSubmitting) return;
+        const item = findAdmin(lineUserId);
+        const name = item && item.displayName ? item.displayName : lineUserId;
+        if (typeof window.confirm === 'function' &&
+            !window.confirm('ลบสิทธิ์ผู้ดูแลระบบของ "' + name + '" ใช่หรือไม่? บัญชีนี้จะไม่สามารถเข้าหน้าหลังบ้านได้อีก')) {
+          return;
+        }
+        state.adminSubmitting = true;
+        try {
+          const result = await apiCall('adminRemoveAdmin', { lineUserId: lineUserId });
+          state.adminSubmitting = false;
+          showToast(result.message || 'ลบสิทธิ์ผู้ดูแลระบบแล้ว');
+          await loadDashboard(state.selectedDate, { silent: true });
+        } catch (err) {
+          state.adminSubmitting = false;
+          if (err instanceof AdminError && isAuthErrorCode(err.code)) {
+            handleAuthFailure(err);
+            return;
+          }
+          if (err instanceof AdminError && (err.code === 'ADMIN_NOT_FOUND' || err.code === 'ADMIN_FROM_PROPERTY' || err.code === 'CANNOT_REMOVE_SELF')) {
+            showToast(err.message, true);
+            await loadDashboard(state.selectedDate, { silent: true });
+            return;
+          }
+          showToast((err && err.message) || 'ลบสิทธิ์ผู้ดูแลระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', true);
+        }
+      }
+
       // ====== Modal เพิ่ม/แก้ไขพนักงาน ======
       function populateBranchOptions(selectedId) {
         const branches = (state.data && state.data.branches) || [];
@@ -3327,21 +3598,25 @@
         }
       }
 
-      function openEmployeeModal(mode, emp) {
+      function openEmployeeModal(mode, emp, request) {
         if (state.submitting || state.modal) return;
         const isEdit = mode === 'edit' && Boolean(emp);
+        const fromRequest = !isEdit && request && request.lineUserId ? request : null;
         state.lastFocus = document.activeElement;
-        el.employeeModalTitle.textContent = isEdit ? 'แก้ไขข้อมูลพนักงาน' : 'เพิ่มพนักงาน';
-        el.empSaveLabel.textContent = isEdit ? 'บันทึกการแก้ไข' : 'บันทึกพนักงาน';
+        state.approvingRequest = Boolean(fromRequest);
+        el.employeeModalTitle.textContent = fromRequest ? 'อนุมัติคำขอลงทะเบียน' : (isEdit ? 'แก้ไขข้อมูลพนักงาน' : 'เพิ่มพนักงาน');
+        el.empSaveLabel.textContent = fromRequest ? 'อนุมัติและเพิ่มเป็นพนักงาน' : (isEdit ? 'บันทึกการแก้ไข' : 'บันทึกพนักงาน');
         el.fMode.value = isEdit ? 'update' : 'create';
-        el.fLineUserId.value = isEdit ? emp.lineUserId : '';
+        el.fLineUserId.value = isEdit ? emp.lineUserId : (fromRequest ? fromRequest.lineUserId : '');
         el.fLineUserId.readOnly = isEdit;
-        el.copyLineUserIdBtn.classList.toggle('hidden', !isEdit);
+        el.copyLineUserIdBtn.classList.toggle('hidden', !isEdit && !fromRequest);
         el.lineUserIdHint.textContent = isEdit
           ? 'LINE User ID ใช้ระบุตัวตนพนักงานและไม่สามารถแก้ไขได้ หากต้องการเปลี่ยนให้ลบพนักงานแล้วเพิ่มใหม่'
-          : 'รหัสผู้ใช้ LINE ของพนักงาน (ขึ้นต้นด้วย U) พนักงานสามารถคัดลอกจากหน้าแอปตอกบัตรได้เมื่อยังไม่พบข้อมูลในระบบ';
+          : (fromRequest
+            ? 'เพิ่มพนักงานจากคำขอลงทะเบียน — กรอกรหัสพนักงาน ตรวจสอบชื่อ–นามสกุลและสาขา แล้วกด "อนุมัติและเพิ่มเป็นพนักงาน" (คำขอจะถูกลบอัตโนมัติ)'
+            : 'รหัสผู้ใช้ LINE ของพนักงาน (ขึ้นต้นด้วย U) พนักงานสามารถคัดลอกจากหน้าแอปตอกบัตรได้เมื่อยังไม่พบข้อมูลในระบบ');
         el.fEmpId.value = isEdit ? emp.empId : '';
-        el.fEmpName.value = isEdit ? emp.empName : '';
+        el.fEmpName.value = isEdit ? emp.empName : (fromRequest ? (fromRequest.displayName || '') : '');
         populateBranchOptions(isEdit ? emp.defaultBranch : '');
         el.fStatus.value = isEdit && emp.status === 'Inactive' ? 'Inactive' : 'Active';
         clearFieldInvalid();
@@ -3350,7 +3625,7 @@
         el.employeeModal.classList.remove('hidden');
         document.body.classList.add('modal-open');
         try {
-          if (isEdit) el.fEmpId.focus(); else el.fLineUserId.focus();
+          if (isEdit || fromRequest) el.fEmpId.focus(); else el.fLineUserId.focus();
         } catch (err) { /* ไม่ต้องทำอะไร */ }
       }
 
@@ -3358,6 +3633,7 @@
         if (state.modal !== 'employee') return;
         if (state.submitting && !force) return;
         state.modal = null;
+        state.approvingRequest = false;
         el.employeeModal.classList.add('hidden');
         document.body.classList.remove('modal-open');
         restoreFocus();
@@ -3448,7 +3724,9 @@
           el.empSaveBtn.disabled = false;
           el.empCancelBtn.disabled = false;
           el.empCloseBtn.disabled = false;
-          el.empSaveLabel.textContent = mode === 'update' ? 'บันทึกการแก้ไข' : 'บันทึกพนักงาน';
+          el.empSaveLabel.textContent = state.approvingRequest
+            ? 'อนุมัติและเพิ่มเป็นพนักงาน'
+            : (mode === 'update' ? 'บันทึกการแก้ไข' : 'บันทึกพนักงาน');
           if (err instanceof AdminError && isAuthErrorCode(err.code)) {
             closeEmployeeModal(true);
             handleAuthFailure(err);
@@ -3475,7 +3753,7 @@
         state.pendingDelete = emp;
         const displayName = emp.empName || emp.empId || emp.lineUserId;
         el.deleteModalText.textContent = 'ต้องการลบ "' + displayName + '" (รหัส ' + (emp.empId || '-') +
-          ') ออกจากทะเบียนพนักงานใช่หรือไม่? บันทึกเวลาเดิมยังคงอยู่ในแท็บ Logs แต่พนักงานคนนี้จะไม่สามารถเช็คอิน–เช็คเอาท์ได้อีก';
+          ') ออกจากทะเบียนพนักงานใช่หรือไม่? บันทึกเวลาเดิมยังคงอยู่ในแท็บ Logs แต่พนักงานคนนี้จะไม่สามารถเช็คอินเข้างานได้อีก';
         el.deleteError.textContent = '';
         el.deleteError.classList.add('hidden');
         el.deleteConfirmBtn.disabled = false;
@@ -3554,7 +3832,7 @@
         const ok = await copyToClipboard(text);
         if (ok) {
           el.deniedCopyLabel.textContent = 'คัดลอกแล้ว ✓';
-          el.deniedCopyFeedback.textContent = 'คัดลอกรหัสผู้ใช้ LINE แล้ว นำไปใส่ใน ADMIN_LINE_USER_IDS ได้เลย';
+          el.deniedCopyFeedback.textContent = 'คัดลอกรหัสผู้ใช้ LINE แล้ว ส่งให้ผู้ดูแลระบบเพื่อเพิ่มในแท็บ "ผู้ดูแล" ได้เลย';
         } else {
           selectElementText(el.deniedUserIdBox);
           el.deniedCopyFeedback.textContent = 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณากดค้างที่รหัสด้านบนแล้วเลือก "คัดลอก"';
@@ -3639,6 +3917,47 @@
 
       el.empAddBtn.addEventListener('click', function () {
         openEmployeeModal('create', null);
+      });
+
+      el.requestList.addEventListener('click', async function (event) {
+        const btn = event.target && event.target.closest ? event.target.closest('button[data-action]') : null;
+        if (!btn || !state.data) return;
+        const action = btn.getAttribute('data-action');
+        const lineUserId = btn.getAttribute('data-line-user-id') || '';
+        if (action === 'copy-req-line') {
+          const ok = await copyToClipboard(lineUserId);
+          showToast(ok ? 'คัดลอก LINE User ID แล้ว' : 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณาเลือกข้อความแล้วคัดลอกเอง', !ok);
+          return;
+        }
+        const req = findRequest(lineUserId);
+        if (!req) {
+          showToast('ไม่พบคำขอลงทะเบียนนี้ กรุณารีเฟรชข้อมูล', true);
+          return;
+        }
+        if (action === 'approve-req') openEmployeeModal('create', null, req);
+        else if (action === 'reject-req') handleRejectRequest(lineUserId);
+      });
+
+      el.adminAddForm.addEventListener('submit', handleAddAdmin);
+      el.fNewAdminId.addEventListener('input', function () {
+        el.fNewAdminId.removeAttribute('aria-invalid');
+        setAdminFormError('');
+      });
+      el.fNewAdminName.addEventListener('input', function () {
+        el.fNewAdminName.removeAttribute('aria-invalid');
+        setAdminFormError('');
+      });
+      el.adminList.addEventListener('click', async function (event) {
+        const btn = event.target && event.target.closest ? event.target.closest('button[data-action]') : null;
+        if (!btn || !state.data) return;
+        const action = btn.getAttribute('data-action');
+        const lineUserId = btn.getAttribute('data-line-user-id') || '';
+        if (action === 'copy-admin-line') {
+          const ok = await copyToClipboard(lineUserId);
+          showToast(ok ? 'คัดลอก LINE User ID แล้ว' : 'คัดลอกอัตโนมัติไม่สำเร็จ กรุณาเลือกข้อความแล้วคัดลอกเอง', !ok);
+          return;
+        }
+        if (action === 'remove-admin') handleRemoveAdmin(lineUserId);
       });
 
       el.empSearch.addEventListener('input', function () {

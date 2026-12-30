@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06c755">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="ระบบตอกบัตรเข้า-ออกงานผ่าน LINE LIFF ตรวจสอบตำแหน่งและถ่ายภาพยืนยันตัวตน">
-  <title>ตอกบัตรออนไลน์ | เข้า-ออกงานผ่าน LINE</title>
+  <meta name="description" content="ระบบตอกบัตรเข้างานผ่าน LINE LIFF ตรวจสอบตำแหน่งและถ่ายภาพยืนยันตัวตน">
+  <title>ตอกบัตรออนไลน์ | เช็คอินเข้างานผ่าน LINE</title>
   <style>
     :root {
       --green-700: #047a35;
@@ -257,6 +257,10 @@
       font-size: 12.5px;
       font-weight: 600;
       line-height: 1.5;
+    }
+
+    .copy-feedback.is-error {
+      color: #b42318;
     }
 
     .steps {
@@ -546,59 +550,9 @@
       white-space: nowrap;
     }
 
-    .type-pill.is-checkout {
-      background: var(--amber-soft);
-      border-color: var(--amber-line);
-      color: var(--amber);
-    }
-
-    /* ===== ตัวเลือกประเภทงาน ===== */
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 17px;
-      background: #edf4ef;
-    }
-
-    .seg-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 48px;
-      padding: 8px 10px;
-      border: 0;
-      border-radius: 13px;
-      background: transparent;
-      color: var(--ink-soft);
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
-    }
-
-    .seg-btn[aria-pressed="true"] {
-      color: var(--green-700);
-      background: #ffffff;
-      box-shadow: 0 3px 10px rgba(17, 58, 35, 0.12);
-    }
-
-    .seg-btn[data-type="CheckOut"][aria-pressed="true"] {
-      color: var(--amber);
-    }
-
-    .seg-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
     .branch-field {
       display: block;
-      margin: 15px 0 7px 2px;
+      margin: 0 0 7px 2px;
       color: var(--ink-soft);
       font-size: 12.5px;
       font-weight: 700;
@@ -983,14 +937,20 @@
       <p class="panel-kicker">ยังไม่ลงทะเบียน</p>
       <h2 id="notFoundTitle" class="panel-title">ไม่พบข้อมูลพนักงาน</h2>
       <p class="panel-text">
-        สวัสดี <strong id="notFoundName">คุณ</strong> ระบบยังไม่พบรหัสผู้ใช้ LINE ของคุณในแท็บ Employees
-        กรุณาคัดลอกรหัสด้านล่างแล้วส่งให้ผู้ดูแลระบบเพิ่มข้อมูล
+        สวัสดี <strong id="notFoundName">คุณ</strong> ระบบยังไม่พบข้อมูลพนักงานของบัญชี LINE นี้
+        กดปุ่ม <b>ส่งคำขอลงทะเบียน</b> ด้านล่าง เพื่อให้ผู้ดูแลระบบเพิ่มคุณเป็นพนักงานได้ทันที
       </p>
-      <p class="field-caption">รหัสผู้ใช้ LINE (userId) ของคุณ</p>
+      <div class="panel-actions">
+        <button id="requestAccessBtn" type="button" class="btn btn-primary btn-block">
+          <span id="requestAccessLabel">ส่งคำขอลงทะเบียน</span>
+        </button>
+      </div>
+      <p id="requestFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
+      <p class="field-caption">หรือคัดลอกรหัสผู้ใช้ LINE (userId) ด้านล่างส่งให้ผู้ดูแลระบบด้วยตนเอง</p>
       <div id="userIdBox" class="user-id-box" tabindex="0" role="textbox" aria-readonly="true" aria-label="รหัสผู้ใช้ LINE สำหรับส่งให้ผู้ดูแลระบบ"></div>
       <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
       <div class="panel-actions">
-        <button id="copyUserIdBtn" type="button" class="btn btn-primary btn-block btn-copy">
+        <button id="copyUserIdBtn" type="button" class="btn btn-secondary btn-block btn-copy">
           <svg class="btn-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="8.5" y="8.5" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.9"/>
             <path d="M15.5 8.5V6.7A2.2 2.2 0 0013.3 4.5H6.7A2.2 2.2 0 004.5 6.7v6.6a2.2 2.2 0 002.2 2.2h1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
@@ -999,9 +959,9 @@
         </button>
       </div>
       <ol class="steps">
-        <li>กดปุ่มด้านบนเพื่อคัดลอกรหัสผู้ใช้ LINE</li>
-        <li>ส่งรหัสนี้ให้ผู้ดูแลระบบเพื่อเพิ่มในแท็บ <b>Employees</b> คอลัมน์ <b>LINE_UserId</b> และตั้ง <b>Status</b> เป็น <b>Active</b></li>
-        <li>ปิดหน้าต่างนี้ แล้วเปิดแอปจาก LINE อีกครั้ง</li>
+        <li>กด <b>ส่งคำขอลงทะเบียน</b> แล้วรอผู้ดูแลระบบอนุมัติ (คำขอจะแสดงในแท็บ "พนักงาน" ของหน้าหลังบ้าน)</li>
+        <li>หรือคัดลอกรหัสผู้ใช้ LINE ด้านบนส่งให้ผู้ดูแลระบบเพิ่มในแท็บ <b>Employees</b> (คอลัมน์ <b>LINE_UserId</b> และ <b>Status = Active</b>)</li>
+        <li>หลังได้รับอนุมัติ ปิดหน้าต่างนี้ แล้วเปิดแอปจาก LINE อีกครั้ง</li>
       </ol>
     </div>
   </div>
@@ -1035,7 +995,7 @@
         </div>
         <div>
           <h1 class="brand-title">ตอกบัตรออนไลน์</h1>
-          <p class="brand-sub">เช็คอิน–เช็คเอาท์ผ่าน LINE</p>
+          <p class="brand-sub">เช็คอินเข้างานผ่าน LINE</p>
         </div>
       </div>
       <span class="top-chip">LINE LIFF</span>
@@ -1054,25 +1014,8 @@
       <div class="section-head">
         <div>
           <p class="step-label">ขั้นตอนที่ 1</p>
-          <h2 id="typeTitle" class="section-title">เลือกรายการและสาขา</h2>
+          <h2 id="typeTitle" class="section-title">เลือกสาขาที่ปฏิบัติงาน</h2>
         </div>
-      </div>
-
-      <div class="segmented" role="group" aria-label="ประเภทรายการ">
-        <button id="typeCheckInBtn" type="button" class="seg-btn" data-type="CheckIn" aria-pressed="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M13 4h4.5A2.5 2.5 0 0120 6.5v11a2.5 2.5 0 01-2.5 2.5H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M4 12h11m0 0l-3.6-3.6M15 12l-3.6 3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>เข้างาน</span>
-        </button>
-        <button id="typeCheckOutBtn" type="button" class="seg-btn" data-type="CheckOut" aria-pressed="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M11 4H6.5A2.5 2.5 0 004 6.5v11A2.5 2.5 0 006.5 20H11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M9 12h11m0 0l-3.6-3.6M20 12l-3.6 3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>ออกงาน</span>
-        </button>
       </div>
 
       <label class="branch-field" for="branchSelect">สาขาที่ปฏิบัติงาน</label>
@@ -1188,9 +1131,10 @@
       const MAX_GPS_ACCURACY = 80; // เมตร
 
       // ====== ค่าคงที่ของฝั่ง Frontend ======
+      // ระบบรองรับเฉพาะเช็คอินเข้างาน
+      const ATTENDANCE_TYPE = 'CheckIn';
       const TYPE_META = {
-        CheckIn: { label: 'เข้างาน', confirm: 'ยืนยันเข้างาน', successTitle: 'เช็คอินสำเร็จ' },
-        CheckOut: { label: 'ออกงาน', confirm: 'ยืนยันออกงาน', successTitle: 'เช็คเอาท์สำเร็จ' }
+        CheckIn: { label: 'เข้างาน', confirm: 'ยืนยันเข้างาน', successTitle: 'เช็คอินสำเร็จ' }
       };
       const CAMERA_MAX_WIDTH = 640;
       const JPEG_QUALITY = 0.72;
@@ -1216,14 +1160,15 @@
         copyFeedback: $('copyFeedback'),
         copyUserIdBtn: $('copyUserIdBtn'),
         copyBtnLabel: $('copyBtnLabel'),
+        requestAccessBtn: $('requestAccessBtn'),
+        requestAccessLabel: $('requestAccessLabel'),
+        requestFeedback: $('requestFeedback'),
         inactiveScreen: $('inactiveScreen'),
         inactiveMessage: $('inactiveMessage'),
         appShell: $('appShell'),
         employeeInitial: $('employeeInitial'),
         employeeName: $('employeeName'),
         employeeMeta: $('employeeMeta'),
-        typeCheckInBtn: $('typeCheckInBtn'),
-        typeCheckOutBtn: $('typeCheckOutBtn'),
         branchSelect: $('branchSelect'),
         typePill: $('typePill'),
         cameraVideo: $('cameraVideo'),
@@ -1255,7 +1200,6 @@
       let userId = '';
       let employee = null;
       let branches = [];
-      let currentType = 'CheckIn';
       let isInLine = false;
       let isLiffReady = false;
 
@@ -1265,6 +1209,7 @@
       let stream = null;
       let capturedDataUrl = '';
       let isSubmitting = false;
+      let requestAccessSubmitting = false;
       let autoCloseTimer = null;
       let copyFeedbackTimer = null;
 
@@ -1619,15 +1564,10 @@
         el.retakeBtn.disabled = isSubmitting || appState === 'success' || appState !== 'ready';
 
         const controlsLocked = captured || isSubmitting || appState !== 'ready';
-        el.typeCheckInBtn.disabled = controlsLocked;
-        el.typeCheckOutBtn.disabled = controlsLocked;
         el.branchSelect.disabled = controlsLocked || branches.length <= 1;
 
-        const meta = TYPE_META[currentType];
-        el.typeCheckInBtn.setAttribute('aria-pressed', String(currentType === 'CheckIn'));
-        el.typeCheckOutBtn.setAttribute('aria-pressed', String(currentType === 'CheckOut'));
+        const meta = TYPE_META[ATTENDANCE_TYPE];
         el.typePill.textContent = meta.label;
-        el.typePill.classList.toggle('is-checkout', currentType === 'CheckOut');
 
         if (!isSubmitting) el.confirmBtnLabel.textContent = meta.confirm;
         el.confirmBtn.classList.toggle('is-loading', isSubmitting);
@@ -1695,12 +1635,54 @@
       // ====== แสดงผลแต่ละสถานะผู้ใช้ ======
       function showNotFound() {
         appState = 'not_found';
+        requestAccessSubmitting = false;
         el.notFoundName.textContent = profile && profile.displayName ? profile.displayName : 'คุณ';
         el.userIdBox.textContent = userId;
         el.copyBtnLabel.textContent = 'คัดลอกรหัสผู้ใช้ LINE';
         el.copyUserIdBtn.classList.remove('is-copied');
         el.copyFeedback.textContent = '';
+        el.requestAccessBtn.disabled = false;
+        el.requestAccessBtn.classList.remove('is-loading');
+        el.requestAccessLabel.textContent = 'ส่งคำขอลงทะเบียน';
+        el.requestFeedback.textContent = '';
+        el.requestFeedback.classList.remove('is-error');
         setScreen('notFound');
+      }
+
+      // ส่งคำขอลงทะเบียนให้ผู้ดูแลระบบอนุมัติจากหน้าหลังบ้าน (ไม่ต้องคัดลอก userId ส่งเอง)
+      async function handleRequestAccess() {
+        if (requestAccessSubmitting) return;
+        requestAccessSubmitting = true;
+        el.requestAccessBtn.disabled = true;
+        el.requestAccessBtn.classList.add('is-loading');
+        el.requestAccessLabel.textContent = 'กำลังส่งคำขอ...';
+        el.requestFeedback.textContent = '';
+        el.requestFeedback.classList.remove('is-error');
+        try {
+          if (navigator.onLine === false) {
+            throw new AppError('ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาเชื่อมต่อ Wi-Fi หรือข้อมูลมือถือแล้วลองใหม่อีกครั้ง', 'OFFLINE');
+          }
+          const displayName = profile && profile.displayName ? String(profile.displayName).trim() : '';
+          const data = await submitAttendance({
+            action: 'requestAccess',
+            userId: userId,
+            displayName: displayName
+          });
+          if (!data.ok) {
+            throw new AppError(data.message || 'ส่งคำขอลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', data.code || 'SERVER_ERROR');
+          }
+          el.requestAccessBtn.classList.remove('is-loading');
+          el.requestAccessLabel.textContent = 'ส่งคำขอแล้ว ✓';
+          el.requestFeedback.textContent = data.message || 'ส่งคำขอลงทะเบียนแล้ว กรุณารอผู้ดูแลระบบตรวจสอบและอนุมัติ';
+        } catch (err) {
+          console.error('requestAccess failed', err);
+          requestAccessSubmitting = false;
+          el.requestAccessBtn.disabled = false;
+          el.requestAccessBtn.classList.remove('is-loading');
+          el.requestAccessLabel.textContent = 'ส่งคำขอลงทะเบียนอีกครั้ง';
+          el.requestFeedback.textContent = err && err.message ? err.message : 'ส่งคำขอลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          el.requestFeedback.classList.add('is-error');
+        }
       }
 
       function showInactive() {
@@ -1709,13 +1691,12 @@
         const empId = employee && employee.empId ? employee.empId : '-';
         el.inactiveMessage.textContent =
           'บัญชีของ ' + empName + ' (รหัสพนักงาน ' + empId + ') ถูกตั้งสถานะเป็น Inactive อยู่ ' +
-          'ระบบจึงไม่อนุญาตให้บันทึกเวลาเข้า-ออกงาน กรุณาติดต่อผู้ดูแลระบบเพื่อเปิดใช้งานอีกครั้ง';
+          'ระบบจึงไม่อนุญาตให้บันทึกเวลาเข้างาน กรุณาติดต่อผู้ดูแลระบบเพื่อเปิดใช้งานอีกครั้ง';
         setScreen('inactive');
       }
 
       function enterMainApp() {
         appState = 'ready';
-        currentType = 'CheckIn';
         isSubmitting = false;
 
         el.employeeName.textContent = employee.empName || employee.empId || 'พนักงาน';
@@ -1827,7 +1808,7 @@
         return data;
       }
 
-      // ส่งข้อมูลเช็คอิน/เช็คเอาท์: ใช้ Content-Type text/plain เพื่อหลีกเลี่ยง CORS preflight
+      // ส่งข้อมูลเช็คอินเข้างาน: ใช้ Content-Type text/plain เพื่อหลีกเลี่ยง CORS preflight
       async function submitAttendance(payload) {
         const timeout = createTimeout(SUBMIT_FETCH_TIMEOUT_MS);
         let response;
@@ -1865,10 +1846,9 @@
         return data;
       }
 
-      // ====== ส่งเวลาเข้า-ออกงาน ======
+      // ====== ส่งเวลาเข้างาน (เช็คอิน) ======
       function showSuccessOverlay(data) {
-        const type = data.type === 'CheckIn' || data.type === 'CheckOut' ? data.type : currentType;
-        const meta = TYPE_META[type];
+        const meta = TYPE_META[ATTENDANCE_TYPE];
 
         el.successTitle.textContent = meta.successTitle;
         el.successMessage.textContent = data.message || 'บันทึกเวลาสำเร็จ';
@@ -1933,10 +1913,6 @@
           showActionError('ไม่พบสาขาที่เลือก กรุณาเลือกสาขาใหม่');
           return;
         }
-        if (!TYPE_META[currentType]) {
-          showActionError('ประเภทรายการไม่ถูกต้อง กรุณาเลือกรายการใหม่');
-          return;
-        }
         if (navigator.onLine === false) {
           showActionError('ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาเชื่อมต่อ Wi-Fi หรือข้อมูลมือถือแล้วลองใหม่อีกครั้ง');
           return;
@@ -1980,7 +1956,7 @@
           // ไม่ส่งวันที่/เวลาจาก Client — Server จะใช้ new Date() ของตัวเองเท่านั้น
           const payload = {
             userId: userId,
-            type: currentType,
+            type: ATTENDANCE_TYPE,
             branchId: selectedBranch.id,
             lat: lat,
             lng: lng,
@@ -2144,29 +2120,16 @@
       }
 
       // ====== Event Listeners ======
-      function selectType(type) {
-        if (isSubmitting || appState !== 'ready' || cameraState === 'captured') return;
-        if (!TYPE_META[type] || currentType === type) return;
-        currentType = type;
-        hideActionError();
-        renderUi();
-      }
-
       el.fatalRetryBtn.addEventListener('click', function () {
         window.location.reload();
       });
 
+      el.requestAccessBtn.addEventListener('click', handleRequestAccess);
       el.copyUserIdBtn.addEventListener('click', handleCopyUserId);
       el.userIdBox.addEventListener('click', function () {
         selectElementText(el.userIdBox);
       });
 
-      el.typeCheckInBtn.addEventListener('click', function () {
-        selectType('CheckIn');
-      });
-      el.typeCheckOutBtn.addEventListener('click', function () {
-        selectType('CheckOut');
-      });
       el.branchSelect.addEventListener('change', hideActionError);
 
       el.captureBtn.addEventListener('click', capturePhoto);

@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  ระบบตอกบัตรเข้า-ออกงานผ่าน LINE LIFF — Backend (Google Apps Script)
+ *  ระบบตอกบัตรเข้างาน (เช็คอิน) ผ่าน LINE LIFF — Backend (Google Apps Script)
  * ------------------------------------------------------------
  *  วิธีใช้โดยย่อ:
  *  1) สร้างสคริปต์นี้จาก Google Sheets ที่ต้องการใช้: Extensions > Apps Script
@@ -18,6 +18,8 @@ const ROOT_FOLDER_ID = '1vDKPm98AReMUgtqsE3Ch5_hvSjHx0Gwe';
 const SHEET_BRANCHES = 'Branches';
 const SHEET_EMPLOYEES = 'Employees';
 const SHEET_LOGS = 'Logs';
+const SHEET_REQUESTS = 'Requests'; // คำขอลงทะเบียนพนักงานที่ส่งเองจากหน้า LIFF
+const SHEET_ADMINS = 'Admins';     // ผู้ดูแลระบบที่เพิ่ม/ลบได้เองจากหน้าหลังบ้าน
 
 // ไม่บังคับ: เว้นว่างไว้เมื่อสร้างสคริปต์จาก Google Sheets (Extensions > Apps Script)
 // หากสร้างสคริปต์แยกอิสระ ให้ใส่ ID ของ Google Sheets ที่นี่
@@ -29,7 +31,8 @@ const EARTH_RADIUS_METERS = 6371000;
 const DUPLICATE_WINDOW_MS = 5 * 60 * 1000; // ป้องกันการบันทึกซ้ำภายใน 5 นาที
 const LOCK_TIMEOUT_MS = 15000;             // รอคิวนานสุด 15 วินาที
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;   // ขนาดรูปหลัง decode สูงสุด 3 MB
-const VALID_TYPES = ['CheckIn', 'CheckOut'];
+// ระบบรองรับเฉพาะเช็คอินเข้างาน (CheckOut เดิมเลิกใช้แล้ว — เก็บไว้เพียงเพื่อแสดงประวัติในหลังบ้าน)
+const VALID_TYPES = ['CheckIn'];
 
 // ====== การตั้งค่าผ่าน Script Properties (ระบบหลังบ้าน + แจ้งเตือน LINE) ======
 // ตั้งค่าใน Apps Script: Project Settings > Script Properties
@@ -37,7 +40,7 @@ const VALID_TYPES = ['CheckIn', 'CheckOut'];
 //   ADMIN_LINE_USER_IDS        = LINE userId ของผู้ดูแลระบบ คั่นด้วยจุลภาค
 //   LINE_CHANNEL_ACCESS_TOKEN  = Channel access token ของ Messaging API channel
 //   BOSS_NOTIFY_IDS            = userId/groupId ผู้รับแจ้งเตือน คั่นด้วยจุลภาค
-//   NOTIFY_TYPES               = CheckIn (ค่าเริ่มต้น) หรือ CheckIn,CheckOut
+//   NOTIFY_TYPES               = CheckIn (ค่าเริ่มต้น; ระบบแจ้งเตือนเฉพาะเช็คอินเข้างาน)
 const PROP_LINE_LOGIN_CHANNEL_ID = 'LINE_LOGIN_CHANNEL_ID';
 const PROP_ADMIN_LINE_USER_IDS = 'ADMIN_LINE_USER_IDS';
 const PROP_LINE_CHANNEL_ACCESS_TOKEN = 'LINE_CHANNEL_ACCESS_TOKEN';
@@ -47,9 +50,45 @@ const LINE_VERIFY_URL = 'https://api.line.me/oauth2/v2.1/verify';
 const LINE_PUSH_URL = 'https://api.line.me/v2/bot/message/push';
 const ADMIN_LOG_LIMIT = 300; // จำนวนรายการบันทึกสูงสุดที่ส่งให้ Dashboard ต่อครั้ง
 
+// ====== Rich Menu (เมนูลัดในแชต LINE Official Account) ======
+const LIFF_URL_EMPLOYEE = 'https://liff.line.me/2013451187-vxgnCEvi';
+const LIFF_URL_ADMIN = 'https://liff.line.me/2013451187-OIx3YH9K';
+const RICHMENU_IMAGE_BASE_URL = 'https://parinyaparsitsilsiri-sketch.github.io/attendance-liff/richmenu/';
+const RICHMENU_WIDTH = 2500;
+const RICHMENU_HEIGHT = 843;
+const RICHMENU_MENUS = {
+  employee: {
+    name: 'attendance-employee-menu',
+    imageFile: 'rich-menu-employee.png',
+    chatBarText: 'เมนูตอกบัตร',
+    areas: [
+      {
+        bounds: { x: 0, y: 0, width: 2500, height: 843 },
+        action: { type: 'uri', label: 'ตอกบัตรเข้างาน', uri: LIFF_URL_EMPLOYEE }
+      }
+    ]
+  },
+  admin: {
+    name: 'attendance-admin-menu',
+    imageFile: 'rich-menu-admin.png',
+    chatBarText: 'เมนูผู้ดูแล',
+    areas: [
+      {
+        bounds: { x: 0, y: 0, width: 1250, height: 843 },
+        action: { type: 'uri', label: 'หลังบ้านผู้ดูแล', uri: LIFF_URL_ADMIN }
+      },
+      {
+        bounds: { x: 1250, y: 0, width: 1250, height: 843 },
+        action: { type: 'uri', label: 'ตอกบัตรเข้างาน', uri: LIFF_URL_EMPLOYEE }
+      }
+    ]
+  }
+};
+
 const TYPE_META = {
   CheckIn: { labelTh: 'เข้างาน', actionTh: 'เช็คอิน (เข้างาน)' },
-  CheckOut: { labelTh: 'ออกงาน', actionTh: 'เช็คเอาท์ (ออกงาน)' }
+  // คงไว้สำหรับแสดงประวัติรายการ CheckOut เดิมในหลังบ้านเท่านั้น (ไม่รับบันทึกใหม่และไม่ส่งแจ้งเตือน)
+  CheckOut: { labelTh: 'ออกงาน (รายการเดิม)', actionTh: 'เช็คเอาท์ (ออกงาน)' }
 };
 
 // ลำดับคอลัมน์ในแท็บ Branches (A-E)
@@ -61,6 +100,11 @@ const LOG_HEADERS = [
   'Timestamp', 'LINE_UserId', 'EmpID', 'EmpName', 'Type',
   'BranchName', 'DistanceMeters', 'AccuracyMeters', 'LatLng', 'PhotoURL'
 ];
+// ลำดับคอลัมน์ในแท็บ Requests (A-D) — สร้างแท็บอัตโนมัติเมื่อมีการส่งคำขอครั้งแรก
+const REQUEST_HEADERS = ['LINE_UserId', 'DisplayName', 'RequestedAt', 'Status'];
+const REQUEST_STATUS_PENDING = 'Pending';
+// ลำดับคอลัมน์ในแท็บ Admins (A-D) — สร้างแท็บอัตโนมัติเมื่อเพิ่มผู้ดูแลครั้งแรก
+const ADMIN_HEADERS = ['LINE_UserId', 'DisplayName', 'AddedBy', 'AddedAt'];
 
 // ====== ตัวช่วยจัดการข้อผิดพลาดและการตอบกลับ ======
 
@@ -391,7 +435,9 @@ function setupSpreadsheet() {
   const expectedHeaders = {
     Branches: ['BranchID', 'BranchName', 'Lat', 'Lng', 'RadiusMeters'],
     Employees: ['LINE_UserId', 'EmpID', 'EmpName', 'DefaultBranch', 'Status'],
-    Logs: LOG_HEADERS
+    Logs: LOG_HEADERS,
+    Requests: REQUEST_HEADERS,
+    Admins: ADMIN_HEADERS
   };
   const notes = [];
   const problems = [];
@@ -592,8 +638,179 @@ function verifyLineIdToken_(idToken, channelId) {
   return { userId: userId, displayName: cellText_(data.name) };
 }
 
+// ====== ระบบหลังบ้าน: ผู้ดูแลระบบ (เพิ่ม/ลบได้จากหน้าหลังบ้าน) ======
+
+function findAdminsSheet_() {
+  return getSpreadsheet_().getSheetByName(SHEET_ADMINS);
+}
+
+function getAdminsSheet_() {
+  const ss = getSpreadsheet_();
+  let sheet = ss.getSheetByName(SHEET_ADMINS);
+  if (!sheet) sheet = ss.insertSheet(SHEET_ADMINS);
+  const lastCol = sheet.getLastColumn();
+  const firstRow = lastCol > 0
+    ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(cellText_)
+    : [];
+  if (firstRow.every(function (value) { return !value; })) {
+    sheet.getRange(1, 1, 1, ADMIN_HEADERS.length).setValues([ADMIN_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * อ่านผู้ดูแลระบบที่เพิ่มผ่านหน้าหลังบ้าน (แท็บ Admins) — คืนเฉพาะแถวที่มี LINE_UserId
+ */
+function readSheetAdmins_() {
+  const sheet = findAdminsSheet_();
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const values = sheet.getRange(2, 1, lastRow - 1, ADMIN_HEADERS.length).getValues();
+  const list = [];
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const lineUserId = cellText_(row[0]);
+    if (!lineUserId) continue;
+    const addedAt = parseLogTimestamp_(row[3]);
+    list.push({
+      lineUserId: lineUserId,
+      displayName: cellText_(row[1]),
+      addedBy: cellText_(row[2]),
+      addedAtText: addedAt ? formatThaiDateTime_(addedAt) : ''
+    });
+  }
+  return list;
+}
+
+function getAllAdminIds_() {
+  const ids = parseIdList_(getScriptProperty_(PROP_ADMIN_LINE_USER_IDS));
+  readSheetAdmins_().forEach(function (item) {
+    if (ids.indexOf(item.lineUserId) === -1) ids.push(item.lineUserId);
+  });
+  return ids;
+}
+
+function deleteSheetAdminByUserId_(lineUserId) {
+  const sheet = findAdminsSheet_();
+  if (!sheet) return 0;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  let removed = 0;
+  for (let i = values.length - 1; i >= 0; i--) {
+    if (cellText_(values[i][0]) === lineUserId) {
+      sheet.deleteRow(i + 2);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+/**
+ * รวมรายชื่อผู้ดูแลระบบจาก Script Properties (ADMIN_LINE_USER_IDS) และแท็บ Admins
+ * ใช้แสดงในหน้าหลังบ้าน — source = 'property' (ลบในแอปไม่ได้) หรือ 'sheet' (ลบได้ในแอป)
+ */
+function listAdminsForDashboard_() {
+  const propIds = parseIdList_(getScriptProperty_(PROP_ADMIN_LINE_USER_IDS));
+  const sheetAdmins = readSheetAdmins_();
+  const byId = Object.create(null);
+  sheetAdmins.forEach(function (item) { byId[item.lineUserId] = item; });
+
+  const out = [];
+  const seen = Object.create(null);
+  propIds.forEach(function (id) {
+    if (seen[id]) return;
+    seen[id] = true;
+    const sheetItem = byId[id];
+    out.push({
+      lineUserId: id,
+      displayName: sheetItem ? sheetItem.displayName : '',
+      source: 'property',
+      sourceLabel: 'Script Properties (ADMIN_LINE_USER_IDS)',
+      addedAtText: ''
+    });
+  });
+  sheetAdmins.forEach(function (item) {
+    if (seen[item.lineUserId]) return;
+    seen[item.lineUserId] = true;
+    out.push({
+      lineUserId: item.lineUserId,
+      displayName: item.displayName,
+      source: 'sheet',
+      sourceLabel: 'เพิ่มผ่านหน้าหลังบ้าน',
+      addedAtText: item.addedAtText
+    });
+  });
+  return out;
+}
+
+function sanitizeDisplayName_(value, maxLen) {
+  let name = cellText_(value)
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (name.length > maxLen) name = name.slice(0, maxLen);
+  return name;
+}
+
+function adminAddAdmin_(payload, admin) {
+  const lineUserId = cellText_(payload && payload.lineUserId);
+  if (!lineUserId) {
+    throw appError_('INVALID_ADMIN_DATA', 'กรุณาระบุ LINE User ID ของผู้ดูแลระบบที่ต้องการเพิ่ม');
+  }
+  if (lineUserId.length > 128 || !/^[A-Za-z0-9_-]+$/.test(lineUserId)) {
+    throw appError_('INVALID_ADMIN_DATA', 'LINE User ID ไม่ถูกต้อง ต้องเป็นตัวอักษรหรือตัวเลขภาษาอังกฤษ (A-Z, a-z, 0-9) หรือเครื่องหมาย - _ เท่านั้น และไม่มีช่องว่าง');
+  }
+  const displayName = sanitizeDisplayName_(payload && payload.displayName, 100);
+
+  return withScriptLock_(function () {
+    if (getAllAdminIds_().indexOf(lineUserId) !== -1) {
+      throw appError_('ADMIN_EXISTS', 'LINE User ID นี้เป็นผู้ดูแลระบบอยู่แล้ว');
+    }
+    const sheet = getAdminsSheet_();
+    sheet.appendRow([lineUserId, displayName, admin.userId, new Date()]);
+    console.log('adminAddAdmin by=' + admin.userId + ' newAdmin=' + maskLineId_(lineUserId));
+    return {
+      ok: true,
+      code: 'SUCCESS',
+      message: 'เพิ่มผู้ดูแลระบบ ' + (displayName || maskLineId_(lineUserId)) + ' แล้ว',
+      admin: { lineUserId: lineUserId, displayName: displayName, source: 'sheet' }
+    };
+  });
+}
+
+function adminRemoveAdmin_(payload, admin) {
+  const lineUserId = cellText_(payload && payload.lineUserId);
+  if (!lineUserId) {
+    throw appError_('INVALID_ADMIN_DATA', 'ไม่พบ LINE User ID ของผู้ดูแลระบบที่ต้องการลบ');
+  }
+  if (lineUserId === admin.userId) {
+    throw appError_('CANNOT_REMOVE_SELF', 'ไม่สามารถลบสิทธิ์ผู้ดูแลระบบของบัญชีตัวเองได้ กรุณาให้ผู้ดูแลท่านอื่นเป็นผู้ลบ');
+  }
+  return withScriptLock_(function () {
+    const propIds = parseIdList_(getScriptProperty_(PROP_ADMIN_LINE_USER_IDS));
+    if (propIds.indexOf(lineUserId) !== -1) {
+      throw appError_('ADMIN_FROM_PROPERTY', 'ผู้ดูแลรายนี้กำหนดไว้ใน Script Properties (ADMIN_LINE_USER_IDS) จึงลบจากหน้าเว็บไม่ได้ กรุณาแก้ไขใน Apps Script');
+    }
+    const removed = deleteSheetAdminByUserId_(lineUserId);
+    if (!removed) {
+      throw appError_('ADMIN_NOT_FOUND', 'ไม่พบผู้ดูแลระบบรายนี้ อาจถูกลบไปแล้ว กรุณารีเฟรชข้อมูล');
+    }
+    console.log('adminRemoveAdmin by=' + admin.userId + ' removed=' + maskLineId_(lineUserId));
+    return {
+      ok: true,
+      code: 'SUCCESS',
+      message: 'ลบสิทธิ์ผู้ดูแลระบบแล้ว',
+      lineUserId: lineUserId
+    };
+  });
+}
+
 /**
  * ตรวจสิทธิ์ผู้ดูแล: ต้องมี ID token ที่ถูกต้อง และ LINE userId ต้องอยู่ใน ADMIN_LINE_USER_IDS
+ * หรือแท็บ Admins (ผู้ดูแลที่เพิ่มผ่านหน้าหลังบ้าน)
  * กรณีไม่มีสิทธิ์/ยังตั้งค่าไม่ครบ จะแนบ userId ที่ LINE ยืนยันแล้วกลับไปให้หน้าเว็บแสดงรหัสสำหรับตั้งค่า
  */
 function requireAdmin_(payload) {
@@ -612,7 +829,7 @@ function requireAdmin_(payload) {
   }
 
   const verified = verifyLineIdToken_(idToken, channelId);
-  const adminIds = parseIdList_(getScriptProperty_(PROP_ADMIN_LINE_USER_IDS));
+  const adminIds = getAllAdminIds_();
 
   if (!adminIds.length) {
     throw appError_(
@@ -624,7 +841,7 @@ function requireAdmin_(payload) {
   if (adminIds.indexOf(verified.userId) === -1) {
     throw appError_(
       'FORBIDDEN',
-      'บัญชี LINE นี้ไม่มีสิทธิ์เข้าถึงระบบหลังบ้าน หากต้องการเป็นผู้ดูแลระบบ กรุณานำรหัสผู้ใช้ LINE ด้านล่างไปเพิ่มใน Script Properties: ADMIN_LINE_USER_IDS',
+      'บัญชี LINE นี้ไม่มีสิทธิ์เข้าถึงระบบหลังบ้าน หากต้องการเป็นผู้ดูแลระบบ กรุณานำรหัสผู้ใช้ LINE ด้านล่างไปให้ผู้ดูแลระบบเพิ่มในแท็บ "ผู้ดูแล" ของหน้าหลังบ้าน หรือใส่ใน Script Properties: ADMIN_LINE_USER_IDS',
       { userId: verified.userId }
     );
   }
@@ -706,7 +923,7 @@ function buildBossNotificationText_(type, emp, branch, serverNow, distanceMeters
 
 /**
  * ส่งข้อความแจ้งเตือนเจ้านายผ่าน LINE Messaging API
- * ไม่ throw ข้อผิดพลาดออกไป เพื่อไม่ให้กระทบการบันทึกเวลาเข้า-ออกงาน
+ * ไม่ throw ข้อผิดพลาดออกไป เพื่อไม่ให้กระทบการบันทึกเวลาเข้างาน
  */
 function sendBossNotifications_(type, emp, branch, serverNow, distanceMeters, photoUrl) {
   const config = getNotifyConfig_();
@@ -784,10 +1001,13 @@ function adminSendTestNotification_() {
 function checkAdminConfig() {
   const channelId = getScriptProperty_(PROP_LINE_LOGIN_CHANNEL_ID);
   const adminIds = parseIdList_(getScriptProperty_(PROP_ADMIN_LINE_USER_IDS));
+  let sheetAdminCount = 0;
+  try { sheetAdminCount = readSheetAdmins_().length; } catch (sheetErr) { sheetAdminCount = 0; }
   const notify = getNotifyStatus_();
   const lines = [
     PROP_LINE_LOGIN_CHANNEL_ID + ': ' + (channelId ? 'ตั้งค่าแล้ว' : 'ยังไม่ได้ตั้งค่า'),
-    PROP_ADMIN_LINE_USER_IDS + ': ' + (adminIds.length ? adminIds.length + ' คน' : 'ยังไม่ได้ตั้งค่า'),
+    PROP_ADMIN_LINE_USER_IDS + ': ' + (adminIds.length ? adminIds.length + ' คน' : 'ยังไม่ได้ตั้งค่า') +
+      (sheetAdminCount ? ' + แท็บ Admins ' + sheetAdminCount + ' คน' : ''),
     PROP_LINE_CHANNEL_ACCESS_TOKEN + ': ' + (notify.hasAccessToken ? 'ตั้งค่าแล้ว' : 'ยังไม่ได้ตั้งค่า'),
     PROP_BOSS_NOTIFY_IDS + ': ' + (notify.recipientCount ? notify.recipientCount + ' ปลายทาง' : 'ยังไม่ได้ตั้งค่า'),
     PROP_NOTIFY_TYPES + ': ' + notify.types.join(', ')
@@ -804,6 +1024,179 @@ function sendTestBossNotification() {
   const result = adminSendTestNotification_();
   Logger.log(result.message + '\n' + JSON.stringify(result.results));
   return result.message;
+}
+
+// ====== Rich Menu: สร้าง/อัปเดต/ลบเมนูลัดในแชต OA ======
+
+function lineApiRequest_(token, method, url, options) {
+  const opts = Object.assign({ method: method, muteHttpExceptions: true, headers: {} }, options || {});
+  opts.headers = Object.assign({ Authorization: 'Bearer ' + token }, opts.headers || {});
+  const response = UrlFetchApp.fetch(url, opts);
+  const status = response.getResponseCode();
+  const body = response.getContentText();
+  let json = null;
+  try { json = body ? JSON.parse(body) : null; } catch (parseErr) { json = null; }
+  return { status: status, ok: status >= 200 && status < 300, body: body, json: json };
+}
+
+function formatLineApiError_(label, res) {
+  let detail = '';
+  if (res && res.json) {
+    detail = cellText_(res.json.message);
+    if (!detail && res.json.details && res.json.details[0]) detail = cellText_(res.json.details[0].message);
+  }
+  return label + ' ไม่สำเร็จ (HTTP ' + (res ? res.status : 0) + ')' + (detail ? ': ' + detail : '');
+}
+
+function getLineTokenForRichMenu_() {
+  const token = getScriptProperty_(PROP_LINE_CHANNEL_ACCESS_TOKEN);
+  if (!token) {
+    throw new Error('ยังไม่ได้ตั้งค่า Script Property ' + PROP_LINE_CHANNEL_ACCESS_TOKEN + ' กรุณาตั้งค่าก่อนสร้าง Rich Menu');
+  }
+  return token;
+}
+
+function listRichMenus_(token) {
+  const res = lineApiRequest_(token, 'get', 'https://api.line.me/v2/bot/richmenu/list');
+  if (!res.ok) throw new Error(formatLineApiError_('ดึงรายการ Rich Menu', res));
+  return res.json && Array.isArray(res.json.richmenus) ? res.json.richmenus : [];
+}
+
+/**
+ * สร้าง Rich Menu 1 ชุดจาก config แล้วอัปโหลดรูป (ต้องมีรูปอยู่ที่ RICHMENU_IMAGE_BASE_URL)
+ */
+function createRichMenuFromConfig_(token, menu) {
+  const imageUrl = RICHMENU_IMAGE_BASE_URL + menu.imageFile;
+  const imageRes = UrlFetchApp.fetch(imageUrl, { method: 'get', muteHttpExceptions: true });
+  if (imageRes.getResponseCode() !== 200) {
+    throw new Error('โหลดรูป Rich Menu ไม่สำเร็จ (' + imageUrl + ' → HTTP ' + imageRes.getResponseCode() +
+      ') กรุณาตรวจสอบว่าอัปโหลดโฟลเดอร์ richmenu ขึ้น GitHub Pages แล้ว');
+  }
+  const imageBlob = imageRes.getBlob().setName(menu.imageFile);
+  if (!imageBlob || imageBlob.getBytes().length < 1000) {
+    throw new Error('ไฟล์รูป Rich Menu ว่างหรือเล็กเกินไป: ' + imageUrl);
+  }
+
+  const createRes = lineApiRequest_(token, 'post', 'https://api.line.me/v2/bot/richmenu', {
+    contentType: 'application/json; charset=utf-8',
+    payload: JSON.stringify({
+      size: { width: RICHMENU_WIDTH, height: RICHMENU_HEIGHT },
+      selected: true,
+      name: menu.name,
+      chatBarText: menu.chatBarText,
+      areas: menu.areas
+    })
+  });
+  if (!createRes.ok) throw new Error(formatLineApiError_('สร้าง Rich Menu "' + menu.name + '"', createRes));
+  const richMenuId = cellText_(createRes.json && createRes.json.richMenuId);
+  if (!richMenuId) throw new Error('สร้าง Rich Menu ไม่สำเร็จ: LINE ไม่ได้คืน richMenuId');
+
+  const uploadRes = lineApiRequest_(token, 'post', 'https://api-data.line.me/v2/bot/richmenu/' + richMenuId + '/content', {
+    contentType: 'image/png',
+    payload: imageBlob
+  });
+  if (!uploadRes.ok) {
+    try { lineApiRequest_(token, 'delete', 'https://api.line.me/v2/bot/richmenu/' + richMenuId); } catch (cleanupErr) { /* ไม่ต้องทำอะไร */ }
+    throw new Error(formatLineApiError_('อัปโหลดรูป Rich Menu "' + menu.name + '"', uploadRes));
+  }
+  return richMenuId;
+}
+
+/**
+ * ฟังก์ชันสำหรับรันใน Apps Script Editor:
+ * สร้าง Rich Menu 2 ชุด (พนักงานทุกคน / ผู้ดูแล) อัปโหลดรูป และกำหนดเมนูให้อัตโนมัติ
+ * - ค่าเริ่มต้นสำหรับทุกคน = เมนูพนักงาน (ปุ่ม "ตอกบัตรเข้างาน")
+ * - ผู้ดูแลใน ADMIN_LINE_USER_IDS = เมนูผู้ดูแล (มีปุ่ม "หลังบ้านผู้ดูแล" เพิ่ม)
+ */
+function setupRichMenu() {
+  const token = getLineTokenForRichMenu_();
+  const adminIds = getAllAdminIds_();
+
+  const employeeId = createRichMenuFromConfig_(token, RICHMENU_MENUS.employee);
+  const adminId = createRichMenuFromConfig_(token, RICHMENU_MENUS.admin);
+  const createdIds = [employeeId, adminId];
+
+  try {
+    const defaultRes = lineApiRequest_(token, 'post', 'https://api.line.me/v2/bot/user/all/richmenu/' + employeeId);
+    if (!defaultRes.ok) throw new Error(formatLineApiError_('ตั้ง Rich Menu หลัก (ทุกคน)', defaultRes));
+
+    adminIds.forEach(function (userId) {
+      const res = lineApiRequest_(token, 'post', 'https://api.line.me/v2/bot/user/' + encodeURIComponent(userId) + '/richmenu/' + adminId);
+      if (!res.ok) throw new Error(formatLineApiError_('กำหนด Rich Menu ผู้ดูแลให้ ' + maskLineId_(userId), res));
+    });
+  } catch (assignErr) {
+    createdIds.forEach(function (id) {
+      try { lineApiRequest_(token, 'delete', 'https://api.line.me/v2/bot/richmenu/' + id); } catch (cleanupErr) { /* ไม่ต้องทำอะไร */ }
+    });
+    throw assignErr;
+  }
+
+  // ลบเมนูเวอร์ชันเก่าที่ชื่อเดียวกัน (ยกเว้นที่เพิ่งสร้าง)
+  let deleted = 0;
+  try {
+    listRichMenus_(token).forEach(function (existing) {
+      const id = cellText_(existing.richMenuId);
+      const name = cellText_(existing.name);
+      if (!id || createdIds.indexOf(id) !== -1) return;
+      if (name === RICHMENU_MENUS.employee.name || name === RICHMENU_MENUS.admin.name) {
+        const delRes = lineApiRequest_(token, 'delete', 'https://api.line.me/v2/bot/richmenu/' + id);
+        if (delRes.ok) deleted++;
+      }
+    });
+  } catch (listErr) {
+    console.error('ลบ Rich Menu เก่าไม่สำเร็จ: ' + listErr);
+  }
+
+  const result = [
+    'สร้าง Rich Menu สำเร็จ',
+    '- เมนูหลักสำหรับทุกคน (พนักงาน): ' + employeeId,
+    '- เมนูผู้ดูแล (' + adminIds.length + ' คน): ' + adminId,
+    '- ลบเมนูเวอร์ชันเก่าที่ชื่อซ้ำ: ' + deleted + ' รายการ',
+    'เปิดแชต OA แล้วดูแถบเมนูด้านล่างสุด (chatBarText) เพื่อตรวจสอบ'
+  ].join('\n');
+  Logger.log(result);
+  return result;
+}
+
+/**
+ * ตรวจสอบ Rich Menu ปัจจุบันของ OA (รันใน Apps Script Editor)
+ */
+function checkRichMenu() {
+  const token = getLineTokenForRichMenu_();
+  const menus = listRichMenus_(token);
+  let defaultId = '';
+  const defRes = lineApiRequest_(token, 'get', 'https://api.line.me/v2/bot/user/all/richmenu');
+  if (defRes.ok && defRes.json) defaultId = cellText_(defRes.json.richMenuId);
+
+  const lines = ['Rich Menu ทั้งหมด ' + menus.length + ' รายการ:'];
+  menus.forEach(function (m) {
+    const id = cellText_(m.richMenuId);
+    lines.push('- ' + (cellText_(m.name) || '(ไม่มีชื่อ)') + ' | ' + id + (id === defaultId ? ' | [เมนูหลัก]' : ''));
+  });
+  if (!defaultId) lines.push('ยังไม่ได้ตั้ง Rich Menu หลัก (ทุกคน)');
+  const result = lines.join('\n');
+  Logger.log(result);
+  return result;
+}
+
+/**
+ * ลบ Rich Menu ที่สร้างโดยระบบนี้ (ทั้งเมนูหลักและเมนูผู้ดูแล) — ใช้เมื่อต้องการเริ่มใหม่
+ */
+function removeRichMenu() {
+  const token = getLineTokenForRichMenu_();
+  const targetNames = [RICHMENU_MENUS.employee.name, RICHMENU_MENUS.admin.name];
+  const menus = listRichMenus_(token);
+  let removed = 0;
+  menus.forEach(function (m) {
+    if (targetNames.indexOf(cellText_(m.name)) === -1) return;
+    const res = lineApiRequest_(token, 'delete', 'https://api.line.me/v2/bot/richmenu/' + cellText_(m.richMenuId));
+    if (res.ok) removed++;
+  });
+  // ยกเลิกเมนูหลัก (ถ้ามี) — ไม่สนสถานะ เพราะถ้าไม่มีอยู่แล้ว LINE จะตอบ 404
+  lineApiRequest_(token, 'delete', 'https://api.line.me/v2/bot/user/all/richmenu');
+  const result = 'ลบ Rich Menu ของระบบแล้ว ' + removed + ' รายการ';
+  Logger.log(result);
+  return result;
 }
 
 // ====== ระบบหลังบ้าน: ข้อมูลพื้นฐาน / วันที่ / การล็อก ======
@@ -938,6 +1331,163 @@ function withScriptLock_(fn) {
   }
 }
 
+// ====== ระบบคำขอลงทะเบียนพนักงาน (พนักงานส่งคำขอเองจากหน้า LIFF) ======
+
+function findRequestsSheet_() {
+  return getSpreadsheet_().getSheetByName(SHEET_REQUESTS);
+}
+
+function getRequestsSheet_() {
+  const ss = getSpreadsheet_();
+  let sheet = ss.getSheetByName(SHEET_REQUESTS);
+  if (!sheet) sheet = ss.insertSheet(SHEET_REQUESTS);
+  const lastCol = sheet.getLastColumn();
+  const firstRow = lastCol > 0
+    ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(cellText_)
+    : [];
+  if (firstRow.every(function (value) { return !value; })) {
+    sheet.getRange(1, 1, 1, REQUEST_HEADERS.length).setValues([REQUEST_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * อ่านคำขอลงทะเบียนที่ยังรออนุมัติ (Status = Pending) เรียงจากคำขอเก่าสุดก่อน
+ */
+function readAccessRequests_() {
+  const sheet = findRequestsSheet_();
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const values = sheet.getRange(2, 1, lastRow - 1, REQUEST_HEADERS.length).getValues();
+  const list = [];
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const lineUserId = cellText_(row[0]);
+    if (!lineUserId) continue;
+    const status = cellText_(row[3]) || REQUEST_STATUS_PENDING;
+    if (status.toLowerCase() !== REQUEST_STATUS_PENDING.toLowerCase()) continue;
+    const requestedAt = parseLogTimestamp_(row[2]);
+    list.push({
+      lineUserId: lineUserId,
+      displayName: cellText_(row[1]),
+      requestedAt: requestedAt ? requestedAt.toISOString() : '',
+      requestedAtText: requestedAt ? formatThaiDateTime_(requestedAt) : '',
+      requestedAtMs: requestedAt ? requestedAt.getTime() : 0
+    });
+  }
+  list.sort(function (a, b) { return a.requestedAtMs - b.requestedAtMs; });
+  return list.map(function (item) {
+    return {
+      lineUserId: item.lineUserId,
+      displayName: item.displayName,
+      requestedAt: item.requestedAt,
+      requestedAtText: item.requestedAtText
+    };
+  });
+}
+
+/**
+ * ลบแถวคำขอลงทะเบียนทั้งหมดของ LINE_UserId ที่ระบุ (ใช้เมื่ออนุมัติเป็นพนักงานหรือปฏิเสธคำขอ)
+ */
+function deleteAccessRequestsByUserId_(lineUserId) {
+  const sheet = findRequestsSheet_();
+  if (!sheet) return 0;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  let removed = 0;
+  for (let i = values.length - 1; i >= 0; i--) {
+    if (cellText_(values[i][0]) === lineUserId) {
+      sheet.deleteRow(i + 2);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+/**
+ * รับคำขอลงทะเบียนจากพนักงาน (เรียกจาก doPost ด้วย action = "requestAccess")
+ * payload: { action: "requestAccess", userId, displayName }
+ */
+function handleRequestAccess_(payload) {
+  const userId = cellText_(payload && payload.userId);
+  if (!userId) {
+    throw appError_('UNAUTHORIZED', 'ไม่พบรหัสผู้ใช้ LINE กรุณาเปิดแอปผ่าน LINE ใหม่อีกครั้ง');
+  }
+  if (userId.length > 128 || !/^[A-Za-z0-9_-]+$/.test(userId)) {
+    throw appError_('INVALID_REQUEST', 'รหัสผู้ใช้ LINE ไม่ถูกต้อง กรุณาเปิดแอปผ่าน LINE ใหม่อีกครั้ง');
+  }
+  let displayName = cellText_(payload && payload.displayName)
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (displayName.length > 100) displayName = displayName.slice(0, 100);
+
+  return withScriptLock_(function () {
+    const existingEmp = readEmployeesMap_().get(userId);
+    if (existingEmp) {
+      throw appError_(
+        'ALREADY_REGISTERED',
+        existingEmp.isActive
+          ? 'บัญชี LINE นี้เป็นพนักงานในระบบแล้ว กรุณาปิดหน้าต่างแล้วเปิดแอปจาก LINE ใหม่อีกครั้ง'
+          : 'บัญชี LINE นี้มีข้อมูลพนักงานอยู่แล้วแต่ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ'
+      );
+    }
+
+    const sheet = getRequestsSheet_();
+    const lastRow = sheet.getLastRow();
+    const now = new Date();
+    if (lastRow >= 2) {
+      const values = sheet.getRange(2, 1, lastRow - 1, REQUEST_HEADERS.length).getValues();
+      for (let i = 0; i < values.length; i++) {
+        if (cellText_(values[i][0]) !== userId) continue;
+        const keepName = displayName || cellText_(values[i][1]);
+        const wasPending = (cellText_(values[i][3]) || REQUEST_STATUS_PENDING).toLowerCase() === REQUEST_STATUS_PENDING.toLowerCase();
+        sheet.getRange(i + 2, 2, 1, 3).setValues([[keepName, now, REQUEST_STATUS_PENDING]]);
+        return {
+          ok: true,
+          code: wasPending ? 'ALREADY_REQUESTED' : 'SUCCESS',
+          message: wasPending
+            ? 'คุณได้ส่งคำขอลงทะเบียนไว้แล้ว กรุณารอผู้ดูแลระบบตรวจสอบและอนุมัติ'
+            : 'ส่งคำขอลงทะเบียนแล้ว กรุณารอผู้ดูแลระบบตรวจสอบและอนุมัติ'
+        };
+      }
+    }
+
+    sheet.appendRow([userId, displayName, now, REQUEST_STATUS_PENDING]);
+    return {
+      ok: true,
+      code: 'SUCCESS',
+      message: 'ส่งคำขอลงทะเบียนแล้ว กรุณารอผู้ดูแลระบบตรวจสอบและอนุมัติ'
+    };
+  });
+}
+
+/**
+ * ผู้ดูแลปฏิเสธ/ลบคำขอลงทะเบียน (ตาม LINE_UserId)
+ */
+function adminRejectAccessRequest_(payload, admin) {
+  const lineUserId = cellText_(payload && payload.lineUserId);
+  if (!lineUserId) {
+    throw appError_('INVALID_REQUEST', 'ไม่พบรหัสผู้ใช้ LINE ของคำขอที่ต้องการลบ');
+  }
+  return withScriptLock_(function () {
+    const removed = deleteAccessRequestsByUserId_(lineUserId);
+    if (!removed) {
+      throw appError_('REQUEST_NOT_FOUND', 'ไม่พบคำขอลงทะเบียนนี้ อาจถูกดำเนินการไปแล้ว กรุณารีเฟรชข้อมูล');
+    }
+    console.log('adminRejectAccessRequest by=' + admin.userId + ' lineUserId=' + maskLineId_(lineUserId));
+    return {
+      ok: true,
+      code: 'SUCCESS',
+      message: 'ปฏิเสธและลบคำขอลงทะเบียนแล้ว',
+      lineUserId: lineUserId
+    };
+  });
+}
+
 // ====== ระบบหลังบ้าน: Dashboard ======
 
 function makeAdminLogEntry_(row, ts) {
@@ -964,11 +1514,7 @@ function makeAdminLogEntry_(row, ts) {
 
 function makeAdminRosterItem_(emp, agg, isKnown) {
   const checkIn = agg ? agg.checkIn : null;
-  const checkOut = agg ? agg.checkOut : null;
-  let state = 'not_arrived';
-  if (checkIn && checkOut) state = 'checked_out';
-  else if (checkIn) state = 'working';
-  else if (checkOut) state = 'checkout_only';
+  const state = checkIn ? 'working' : 'not_arrived';
 
   return {
     lineUserId: emp.lineUserId || '',
@@ -980,7 +1526,6 @@ function makeAdminRosterItem_(emp, agg, isKnown) {
     isKnown: Boolean(isKnown),
     state: state,
     checkIn: checkIn,
-    checkOut: checkOut,
     lastLog: agg ? agg.lastLog : null,
     logCount: agg ? agg.logCount : 0
   };
@@ -990,8 +1535,6 @@ function adminRosterPriority_(item) {
   if (!item.isKnown) return 5;
   if (item.status !== 'Active') return 4;
   if (item.state === 'working') return 0;
-  if (item.state === 'checked_out') return 1;
-  if (item.state === 'checkout_only') return 2;
   return 3;
 }
 
@@ -1033,14 +1576,14 @@ function buildAdminDashboardData_(payload) {
     };
   });
 
-  // ถังนับแนวโน้ม 7 วันย้อนหลังถึงวันที่เลือก
+  // ถังนับแนวโน้ม 7 วันย้อนหลังถึงวันที่เลือก (นับเฉพาะเช็คอินเข้างาน)
   const trendOrder = [];
   const trendBuckets = Object.create(null);
   for (let i = 0; i < 7; i++) {
     const ms = trendStartMs + i * DAY_MS;
     const key = Utilities.formatDate(new Date(ms), TIME_ZONE, 'yyyy-MM-dd');
     trendOrder.push(key);
-    trendBuckets[key] = { checkIn: Object.create(null), checkOut: Object.create(null) };
+    trendBuckets[key] = { checkIn: Object.create(null) };
   }
 
   const selectedLogs = [];
@@ -1058,9 +1601,8 @@ function buildAdminDashboardData_(payload) {
       const type = cellText_(row[4]);
       const empId = cellText_(row[2]);
       const bucket = trendBuckets[Utilities.formatDate(ts, TIME_ZONE, 'yyyy-MM-dd')];
-      if (bucket && empId) {
-        if (type === 'CheckIn') bucket.checkIn[empId] = true;
-        else if (type === 'CheckOut') bucket.checkOut[empId] = true;
+      if (bucket && empId && type === 'CheckIn') {
+        bucket.checkIn[empId] = true;
       }
       if (ms >= startMs && ms < endMs) {
         selectedLogs.push({ ts: ts, entry: makeAdminLogEntry_(row, ts) });
@@ -1077,14 +1619,14 @@ function buildAdminDashboardData_(payload) {
   });
   const logs = logsDesc.slice(0, ADMIN_LOG_LIMIT).map(function (item) { return item.entry; });
 
-  // สรุปต่อพนักงานในวันที่เลือก
+  // สรุปต่อพนักงานในวันที่เลือก (สถานะอิงเฉพาะรายการเช็คอินเข้างาน)
   const aggByEmp = Object.create(null);
   selectedAsc.forEach(function (item) {
     const log = item.entry;
     const key = log.empId || ('__unknown__' + log.empName);
     if (!aggByEmp[key]) {
       aggByEmp[key] = {
-        checkIn: null, checkOut: null, lastLog: null, logCount: 0,
+        checkIn: null, lastLog: null, logCount: 0,
         anyName: log.empName, lineUserId: log.lineUserId
       };
     }
@@ -1093,7 +1635,6 @@ function buildAdminDashboardData_(payload) {
     agg.lastLog = log;
     if (log.empName) agg.anyName = log.empName;
     if (log.type === 'CheckIn' && !agg.checkIn) agg.checkIn = log;
-    if (log.type === 'CheckOut') agg.checkOut = log;
   });
 
   const roster = [];
@@ -1128,13 +1669,9 @@ function buildAdminDashboardData_(payload) {
     activeEmployees: 0,
     inactiveEmployees: 0,
     checkedInCount: 0,
-    workingCount: 0,
-    completedCount: 0,
     notCheckedInCount: 0,
-    checkoutOnlyCount: 0,
     unknownLogEmployeeCount: 0,
     totalCheckInEvents: 0,
-    totalCheckOutEvents: 0,
     totalLogs: selectedLogs.length
   };
   roster.forEach(function (item) {
@@ -1147,18 +1684,11 @@ function buildAdminDashboardData_(payload) {
       return;
     }
     stats.activeEmployees++;
-    if (item.checkIn) {
-      stats.checkedInCount++;
-      if (item.state === 'checked_out') stats.completedCount++;
-      else if (item.state === 'working') stats.workingCount++;
-    } else {
-      stats.notCheckedInCount++;
-      if (item.state === 'checkout_only') stats.checkoutOnlyCount++;
-    }
+    if (item.checkIn) stats.checkedInCount++;
+    else stats.notCheckedInCount++;
   });
   selectedLogs.forEach(function (item) {
     if (item.entry.type === 'CheckIn') stats.totalCheckInEvents++;
-    else if (item.entry.type === 'CheckOut') stats.totalCheckOutEvents++;
   });
 
   const trend = trendOrder.map(function (key) {
@@ -1167,7 +1697,6 @@ function buildAdminDashboardData_(payload) {
       date: key,
       label: Utilities.formatDate(new Date(key + 'T00:00:00+07:00'), TIME_ZONE, 'dd/MM'),
       checkInCount: Object.keys(bucket.checkIn).length,
-      checkOutCount: Object.keys(bucket.checkOut).length,
       isSelected: key === dateStr
     };
   });
@@ -1187,6 +1716,8 @@ function buildAdminDashboardData_(payload) {
     logsTotal: selectedLogs.length,
     logsTruncated: selectedLogs.length > logs.length,
     trend: trend,
+    requests: readAccessRequests_(),
+    admins: listAdminsForDashboard_(),
     notification: getNotifyStatus_()
   };
 }
@@ -1236,6 +1767,13 @@ function adminSaveEmployee_(payload, admin) {
       sheet.getRange(target.rowNumber, 1, 1, 5).setValues([[
         input.lineUserId, input.empId, input.empName, input.defaultBranch, input.status
       ]]);
+    }
+
+    // เมื่อเพิ่ม/บันทึกพนักงานสำเร็จ ให้ลบคำขอลงทะเบียนที่ค้างอยู่ของคนนี้อัตโนมัติ (ถ้ามี)
+    try {
+      deleteAccessRequestsByUserId_(input.lineUserId);
+    } catch (cleanupErr) {
+      console.error('deleteAccessRequestsByUserId_ failed: ' + (cleanupErr && cleanupErr.stack ? cleanupErr.stack : cleanupErr));
     }
 
     console.log('adminSaveEmployee mode=' + mode + ' by=' + admin.userId + ' lineUserId=' + maskLineId_(input.lineUserId) + ' empId=' + input.empId);
@@ -1302,6 +1840,18 @@ function handleAdminRequest_(action, payload) {
     const admin = requireAdmin_(payload);
     return jsonOutput_(adminDeleteEmployee_(payload, admin));
   }
+  if (action === 'adminRejectAccessRequest') {
+    const admin = requireAdmin_(payload);
+    return jsonOutput_(adminRejectAccessRequest_(payload, admin));
+  }
+  if (action === 'adminAddAdmin') {
+    const admin = requireAdmin_(payload);
+    return jsonOutput_(adminAddAdmin_(payload, admin));
+  }
+  if (action === 'adminRemoveAdmin') {
+    const admin = requireAdmin_(payload);
+    return jsonOutput_(adminRemoveAdmin_(payload, admin));
+  }
   if (action === 'adminTestNotification') {
     const admin = requireAdmin_(payload);
     const result = adminSendTestNotification_();
@@ -1311,7 +1861,7 @@ function handleAdminRequest_(action, payload) {
   throw appError_('INVALID_ACTION', 'ไม่รู้จักคำสั่งของผู้ดูแลระบบ');
 }
 
-// ====== doPost: บันทึกเวลาเข้า-ออกงาน ======
+// ====== doPost: บันทึกเวลาเข้างาน (เช็คอิน) ======
 
 function buildSuccessMessage_(type, empName, branchName, serverNow, distanceMeters) {
   return TYPE_META[type].actionTh + ' สำเร็จ\n' +
@@ -1324,7 +1874,7 @@ function buildSuccessMessage_(type, empName, branchName, serverNow, distanceMete
 /**
  * POST body (Content-Type: text/plain;charset=utf-8) เป็น JSON:
  * {
- *   userId, type: "CheckIn" | "CheckOut", branchId,
+ *   userId, type: "CheckIn" (รองรับเฉพาะเช็คอินเข้างาน), branchId,
  *   lat, lng, accuracy, imageBase64 (data:image/jpeg;base64,...)
  * }
  * ไม่รับเวลา (timestamp) จาก Client — ใช้ new Date() ฝั่ง Server เท่านั้น
@@ -1348,11 +1898,16 @@ function doPost(e) {
       throw appError_('INVALID_JSON', 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
     }
 
-    // คำสั่งของระบบหลังบ้าน: adminDashboard / adminSaveEmployee / adminDeleteEmployee / adminTestNotification
+    // คำสั่งของระบบหลังบ้าน: adminDashboard / adminSaveEmployee / adminDeleteEmployee /
+    // adminRejectAccessRequest / adminTestNotification
+    // คำสั่งของพนักงาน: requestAccess (ส่งคำขอลงทะเบียนเมื่อยังไม่มีข้อมูลในแท็บ Employees)
     if (payload.action !== undefined && payload.action !== null && cellText_(payload.action) !== '') {
       const action = cellText_(payload.action);
       if (action.indexOf('admin') === 0) {
         return handleAdminRequest_(action, payload);
+      }
+      if (action === 'requestAccess') {
+        return jsonOutput_(handleRequestAccess_(payload));
       }
       throw appError_('INVALID_ACTION', 'ไม่รู้จักคำสั่งที่ร้องขอ');
     }
@@ -1378,7 +1933,7 @@ function doPost(e) {
     // 2) ตรวจสอบประเภทและสาขา
     const type = cellText_(payload.type);
     if (VALID_TYPES.indexOf(type) === -1) {
-      throw appError_('INVALID_TYPE', 'ประเภทการบันทึกไม่ถูกต้อง (รองรับเฉพาะ CheckIn และ CheckOut)');
+      throw appError_('INVALID_TYPE', 'ประเภทการบันทึกไม่ถูกต้อง (รองรับเฉพาะ CheckIn เข้างานเท่านั้น)');
     }
 
     let branchId = cellText_(payload.branchId);
@@ -1431,7 +1986,7 @@ function doPost(e) {
     // ใช้เวลาจากฝั่ง Server เท่านั้น (หลังได้ล็อกแล้ว)
     const serverNow = new Date();
 
-    // 6) ป้องกันการกดเช็คอิน/เช็คเอาท์ซ้ำภายใน 5 นาทีล่าสุด
+    // 6) ป้องกันการกดเช็คอินซ้ำภายใน 5 นาทีล่าสุด
     const duplicateAt = findRecentDuplicate_(emp.empId, type, serverNow);
     if (duplicateAt) {
       const elapsed = serverNow.getTime() - duplicateAt.getTime();
